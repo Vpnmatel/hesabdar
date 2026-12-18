@@ -1,19 +1,17 @@
 pluginManagement {
     repositories {
-        maven { url = uri("http://127.0.0.1:8123/") }
-        mavenCentral()
         google()
+        mavenCentral()
         gradlePluginPortal()
     }
 }
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
     repositories {
-        maven { url = uri("http://127.0.0.1:8123/") }
-        mavenCentral()
         google()
+        mavenCentral()
+        maven("https://jitpack.io")
     }
 }
-
 rootProject.name = "Hesabdar"
 include(":app")
