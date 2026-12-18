@@ -26,10 +26,10 @@ interface AccountDao {
     @Delete
     suspend fun delete(account: AccountEntity): Int
 
-    @Query("SELECT * FROM accounts WHERE isActive = 1 ORDER BY sortOrder, name")
+    @Query("SELECT * FROM accounts WHERE isActive = 1 ORDER BY id, name")
     suspend fun getAllActive(): List<AccountEntity>
 
-    @Query("SELECT * FROM accounts ORDER BY sortOrder, name")
+    @Query("SELECT * FROM accounts ORDER BY id, name")
     suspend fun getAll(): List<AccountEntity>
 
     @Query("SELECT * FROM accounts WHERE id = :id")
