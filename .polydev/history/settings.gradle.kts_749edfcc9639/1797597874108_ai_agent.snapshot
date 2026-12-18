@@ -1,0 +1,19 @@
+pluginManagement {
+    repositories {
+        maven { url = uri("https://repo.huaweicloud.com/repository/maven/") }
+        mavenCentral()
+        google()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        maven { url = uri("https://repo.huaweicloud.com/repository/maven/") }
+        mavenCentral()
+        google()
+    }
+}
+
+rootProject.name = "Hesabdar"
+include(":app")

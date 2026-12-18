@@ -1,0 +1,278 @@
+package com.ashghar.accounting
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.BottomNavigation
+import androidx.compose.material3.BottomNavigationItem
+import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsStateWithLifecycle
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.ashghar.accounting.data.db.AppDatabase
+import com.ashghar.accounting.data.preferences.AppPreferences
+import com.ashghar.accounting.data.preferences.SecurePreferences
+import com.ashghar.accounting.ui.dialogs.AddTransactionDialog
+import com.ashghar.accounting.ui.screens.accounts.AccountsScreen
+import com.ashghar.accounting.ui.screens.budgets.BudgetsScreen
+import com.ashghar.accounting.ui.screens.categories.CategoriesScreen
+import com.ashghar.accounting.ui.screens.dashboard.DashboardScreen
+import com.ashghar.accounting.ui.screens.debts.DebtsScreen
+import com.ashghar.accounting.ui.screens.reports.ReportsScreen
+import com.ashghar.accounting.ui.screens.search.SearchScreen
+import com.ashghar.accounting.ui.screens.settings.SettingsScreen
+import com.ashghar.accounting.ui.screens.transactions.TransactionsScreen
+import com.ashghar.accounting.ui.theme.HesabdarTheme
+import com.ashghar.accounting.ui.viewmodel.MainViewModel
+import kotlinx.coroutines.launch
+
+class MainActivity : ComponentActivity() {
+    private val viewModel: MainViewModel by viewModels {
+        MainViewModel(AppDatabase.getInstance(this))
+    }
+    private val securePrefs: SecurePreferences by lazy { SecurePreferences.create(this) }
+    private val appPrefs: AppPreferences by lazy { AppPreferences.create(this) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            HesabdarTheme(darkTheme = appPrefs.getInt(AppPreferences.KEY_THEME, 0) == 1) {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    AppNavHost(
+                        viewModel = viewModel,
+                        securePrefs = securePrefs,
+                        appPrefs = appPrefs
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AppNavHost(
+    viewModel: MainViewModel,
+    securePrefs: SecurePreferences,
+    appPrefs: AppPreferences
+) {
+    val navController = rememberNavController()
+    var showAddDialog by remember { mutableStateOf(false) }
+    var editingTransaction by remember { mutableStateOf<com.ashghar.accounting.data.db.Entities.TransactionEntity?>(null) }
+
+    val accounts by viewModel.accounts.collectAsStateWithLifecycle()
+    val categories by viewModel.categories.collectAsStateWithLifecycle()
+    val transactions by viewModel.transactions.collectAsStateWithLifecycle()
+    val budgets by viewModel.budgets.collectAsStateWithLifecycle()
+    val debts by viewModel.debts.collectAsStateWithLifecycle()
+    val totalBalance by viewModel.totalBalance.collectAsStateWithLifecycle()
+    val monthlyIncome by viewModel.monthlyIncome.collectAsStateWithLifecycle()
+    val monthlyExpense by viewModel.monthlyExpense.collectAsStateWithLifecycle()
+    val yearlyIncome by viewModel.yearlyIncome.collectAsStateWithLifecycle()
+    val yearlyExpense by viewModel.yearlyExpense.collectAsStateWithLifecycle()
+    val expenseByCategory by viewModel.expenseByCategory.collectAsStateWithLifecycle()
+    val monthlyComparison by viewModel.monthlyComparison.collectAsStateWithLifecycle()
+    val dailyTrend by viewModel.dailyTrend.collectAsStateWithLifecycle()
+    val topExpenses by viewModel.topExpenses.collectAsStateWithLifecycle()
+    val debtTotals by viewModel.debtTotals.collectAsStateWithLifecycle()
+    val spentAmounts by viewModel.spentAmounts.collectAsStateWithLifecycle()
+
+    androidx.navigation.compose.NavHost(navController, "dashboard") {
+        composable("dashboard") {
+            DashboardScreen(
+                totalBalance = totalBalance,
+                monthlyIncome = monthlyIncome,
+                monthlyExpense = monthlyExpense,
+                accounts = accounts,
+                recentTransactions = transactions.take(10),
+                expenseByCategory = expenseByCategory,
+                onAccountClick = { navController.navigate("accounts/$it.id") },
+                onTransactionClick = { editingTransaction = it; showAddDialog = true },
+                onAddTransaction = { showAddDialog = true },
+                onViewAllAccounts = { navController.navigate("accounts") },
+                onViewAllTransactions = { navController.navigate("transactions") }
+            )
+        }
+        composable("transactions") {
+            TransactionsScreen(
+                transactions = transactions,
+                accounts = accounts,
+                onTransactionClick = { editingTransaction = it; showAddDialog = true },
+                onAddTransaction = { showAddDialog = true },
+                onFilterClick = {}
+            )
+        }
+        composable("accounts") {
+            AccountsScreen(
+                accounts = accounts,
+                totalBalance = totalBalance,
+                onAccountClick = { navController.navigate("accounts/$it.id") },
+                onAddAccount = { /* TODO */ },
+                onEditAccount = { /* TODO */ },
+                onDeleteAccount = { viewModel.deleteAccount(it) }
+            )
+        }
+        composable("categories") {
+            CategoriesScreen(
+                categories = categories,
+                onCategoryClick = { /* TODO */ },
+                onAddCategory = { /* TODO */ },
+                onEditCategory = { viewModel.updateCategory(it) },
+                onDeleteCategory = { viewModel.deleteCategory(it) }
+            )
+        }
+        composable("search") {
+            SearchScreen(
+                transactions = transactions,
+                accounts = accounts,
+                categories = categories,
+                onTransactionClick = { editingTransaction = it; showAddDialog = true }
+            )
+        }
+        composable("reports") {
+            ReportsScreen(
+                monthlyIncome = monthlyIncome,
+                monthlyExpense = monthlyExpense,
+                yearlyIncome = yearlyIncome,
+                yearlyExpense = yearlyExpense,
+                expenseByCategory = expenseByCategory,
+                monthlyComparison = monthlyComparison,
+                dailyTrend = dailyTrend.map { com.ashghar.accounting.ui.components.LineEntry(it.date, it.net) },
+                topExpenses = topExpenses
+            )
+        }
+        composable("budgets") {
+            BudgetsScreen(
+                budgets = budgets,
+                categories = categories,
+                spentAmounts = spentAmounts,
+                onBudgetClick = { /* TODO */ },
+                onAddBudget = { /* TODO */ },
+                onEditBudget = { viewModel.updateBudget(it) },
+                onDeleteBudget = { viewModel.deleteBudget(it) }
+            )
+        }
+        composable("debts") {
+            DebtsScreen(
+                debts = debts,
+                totals = debtTotals,
+                onDebtClick = { /* TODO */ },
+                onAddDebt = { /* TODO */ },
+                onEditDebt = { viewModel.updateDebt(it) },
+                onDeleteDebt = { viewModel.deleteDebt(it) },
+                onMarkPaid = { viewModel.markDebtPaid(it) }
+            )
+        }
+        composable("settings") {
+            SettingsScreen(
+                securePrefs = securePrefs,
+                appPrefs = appPrefs,
+                onBackupClick = { /* TODO: Export CSV */ },
+                onRestoreClick = { /* TODO: Import CSV */ },
+                onExportClick = { /* TODO: Export Excel */ },
+                onChangePinClick = { /* TODO */ },
+                onToggleBiometric = { /* TODO */ },
+                onThemeChange = { theme ->
+                    appPrefs.putInt(AppPreferences.KEY_THEME, theme)
+                    recreate()
+                },
+                onLogout = { /* TODO */ }
+            )
+        }
+    }
+
+    if (showAddDialog) {
+        AddTransactionDialog(
+            accounts = accounts,
+            categories = categories,
+            initialTransaction = editingTransaction,
+            onDismiss = { showAddDialog = false; editingTransaction = null },
+            onSave = { tx ->
+                if (editingTransaction != null) {
+                    viewModel.updateTransaction(tx.copy(id = editingTransaction!!.id))
+                } else {
+                    viewModel.addTransaction(tx)
+                }
+                showAddDialog = false
+                editingTransaction = null
+            }
+        )
+    }
+}
+
+@Composable
+fun BottomNavBar(
+    navController: NavController,
+    selectedRoute: String
+) {
+    val items = listOf(
+        BottomNavItem("dashboard", "داشبورد", androidx.compose.material.icons.Icons.Default.Dashboard),
+        BottomNavItem("transactions", "تراکنش‌ها", androidx.compose.material.icons.Icons.Default.ReceiptLong),
+        BottomNavItem("accounts", "حساب‌ها", androidx.compose.material.icons.Icons.Default.AccountBalanceWallet),
+        BottomNavItem("reports", "گزارش‌ها", androidx.compose.material.icons.Icons.Default.BarChart),
+        BottomNavItem("settings", "تنظیمات", androidx.compose.material.icons.Icons.Default.Settings)
+    )
+
+    NavigationBar(
+        modifier = Modifier.fillMaxWidth(),
+        containerColor = MaterialTheme.colorScheme.surface
+    ) {
+        items.forEach { item ->
+            val selected = selectedRoute == item.route
+            NavigationBarItem(
+                icon = { Icon(imageVector = item.icon, contentDescription = item.label, tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) },
+                label = { Text(text = item.label, fontSize = 10.sp) },
+                selected = selected,
+                onClick = { navController.navigate(item.route) { popUpTo(navController.graph.findStartDestination().id) { inclusive = true }; launchSingleTop = true } },
+                colors = androidx.compose.material3.NavigationBarDefaults.NavigationBarItemColors(
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    selectedLabelColor = MaterialTheme.colorScheme.primary,
+                    unselectedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            )
+        }
+    }
+}
+
+data class BottomNavItem(
+    val route: String,
+    val label: String,
+    val icon: ImageVector
+)

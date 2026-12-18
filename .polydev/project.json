@@ -1,0 +1,17 @@
+{
+  "name": "برنامه ساخت اصغر",
+  "templateId": "empty",
+  "agent": {
+    "profile": "heavy",
+    "planApproval": true,
+    "askUser": true
+  },
+  "ai": {
+    "provider": "free_ai_default",
+    "model": ""
+  },
+  "devServerCommand": "حسابداری اسا استیل",
+  "scripts": {
+    "dev": "حسابداری اسا استیل"
+  }
+}
