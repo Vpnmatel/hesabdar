@@ -1,4 +1,5 @@
 package com.ashghar.accounting.ui.screens.search
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -93,7 +94,7 @@ fun SearchScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
-                .verticalScroll(androidx.compose.foundation.layout.rememberScrollState())
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
         ) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -121,6 +122,7 @@ fun SearchScreen(
                     ) {
                         androidx.compose.material3.ExposedDropdownMenuBox(
                             expanded = false,
+                            onExpandedChange = {},
                             modifier = Modifier.weight(1f)
                         ) {
                             val accountNames = accounts.associateBy({ it.id }, { it.name })
@@ -135,6 +137,7 @@ fun SearchScreen(
                         }
                         androidx.compose.material3.ExposedDropdownMenuBox(
                             expanded = false,
+                            onExpandedChange = {},
                             modifier = Modifier.weight(1f)
                         ) {
                             val categoryNames = categories.associateBy({ it.id }, { it.name })
@@ -182,7 +185,7 @@ fun SearchScreen(
                             value = minAmount,
                             onValueChange = { minAmount = it },
                             label = { Text(text = "مبلغ از") },
-                            keyboardOptions = androidx.compose.ui.text.input.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                             modifier = Modifier.weight(1f),
                             singleLine = true
                         )
@@ -190,7 +193,7 @@ fun SearchScreen(
                             value = maxAmount,
                             onValueChange = { maxAmount = it },
                             label = { Text(text = "مبلغ تا") },
-                            keyboardOptions = androidx.compose.ui.text.input.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                             modifier = Modifier.weight(1f),
                             singleLine = true
                         )
@@ -202,8 +205,8 @@ fun SearchScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        DateField(label = "از تاریخ", date = startDate) { startDate = it }
-                        DateField(label = "تا تاریخ", date = endDate) { endDate = it }
+                        DateField(label = "از تاریخ", date = startDate, onDateSelected = { startDate = it }, modifier = Modifier.weight(1f))
+                        DateField(label = "تا تاریخ", date = endDate, onDateSelected = { endDate = it }, modifier = Modifier.weight(1f))
                     }
                 }
             }
@@ -308,7 +311,7 @@ fun FilterChip(
         onClick = onClick,
         label = { Text(text = label, color = textColor, fontSize = 12.sp) },
         modifier = modifier,
-        colors = androidx.compose.material3.ChipDefaults.filterChipColors(
+        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
             containerColor = color,
             selectedContainerColor = color
         ),
@@ -330,7 +333,7 @@ fun DateField(
         label = { Text(text = label) },
         readOnly = true,
         trailingIcon = { Icon(imageVector = androidx.compose.material.icons.Icons.Default.CalendarMonth, contentDescription = null) },
-        modifier = modifier.weight(1f),
+        modifier = modifier,
         singleLine = true
     )
 }

@@ -76,7 +76,7 @@ fun DashboardScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
-                .verticalScroll(androidx.compose.foundation.layout.rememberScrollState())
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -110,21 +110,21 @@ fun DashboardScreen(
                     title = "موجودی کل",
                     value = CurrencyFormat.format(totalBalance),
                     icon = androidx.compose.material.icons.Icons.Default.AccountBalanceWallet,
-                    color = 0xFF1B5E20,
+                    color = 0xFF1B5E20.toInt(),
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     title = "درآمد ماه",
                     value = CurrencyFormat.format(monthlyIncome),
                     icon = androidx.compose.material.icons.Icons.Default.TrendingUp,
-                    color = 0xFF2E7D32,
+                    color = 0xFF2E7D32.toInt(),
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     title = "هزینه ماه",
                     value = CurrencyFormat.format(monthlyExpense),
                     icon = androidx.compose.material.icons.Icons.Default.TrendingDown,
-                    color = 0xFFC62828,
+                    color = 0xFFC62828.toInt(),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -135,7 +135,7 @@ fun DashboardScreen(
                 title = "تفاوت درآمد و هزینه",
                 value = CurrencyFormat.format(abs(netFlow)),
                 icon = if (isPositive) androidx.compose.material.icons.Icons.Default.ArrowUpward else androidx.compose.material.icons.Icons.Default.ArrowDownward,
-                color = if (isPositive) 0xFF2E7D32 else 0xFFC62828,
+                color = if (isPositive) 0xFF2E7D32.toInt() else 0xFFC62828.toInt(),
                 trend = if (isPositive) "مثبت" else "منفی",
                 trendPositive = isPositive,
                 modifier = Modifier.fillMaxWidth()
@@ -149,12 +149,12 @@ fun DashboardScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(text = "حساب‌ها", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(text = "مشاهده همه", fontSize = 14.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.primary)
-                    .let { androidx.compose.material3.Text(text = it.text, fontSize = 14.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.primary, modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentWidth(Alignment.End)
-                        .then(androidx.compose.foundation.layout.padding(end = 0.dp))
-                        .then(androidx.compose.foundation.gestures.clickable { onViewAllAccounts() })) }
+                Text(
+                    text = "مشاهده همه",
+                    fontSize = 14.sp,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable { onViewAllAccounts() }
+                )
             }
 
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(8.dp))
@@ -215,11 +215,12 @@ fun DashboardScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(text = "تراکنش‌های اخیر", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(text = "مشاهده همه", fontSize = 14.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.primary)
-                    .let { androidx.compose.material3.Text(text = it.text, fontSize = 14.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.primary, modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentWidth(Alignment.End)
-                        .then(androidx.compose.foundation.gestures.clickable { onViewAllTransactions() })) }
+                Text(
+                    text = "مشاهده همه",
+                    fontSize = 14.sp,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable { onViewAllTransactions() }
+                )
             }
 
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(8.dp))

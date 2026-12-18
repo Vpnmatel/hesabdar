@@ -17,6 +17,17 @@ class SecurePreferences(private val prefs: android.content.SharedPreferences) {
             )
             return SecurePreferences(sharedPrefs)
         }
+    
+
+        const val KEY_PIN_HASH = "pin_hash"
+        const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
+        const val KEY_THEME = "theme"
+        const val KEY_CURRENCY = "currency"
+        const val KEY_FIRST_RUN = "first_run"
+        const val KEY_BACKUP_PASSWORD = "backup_password"
+        const val KEY_AUTO_BACKUP = "auto_backup"
+        const val KEY_SMS_PERMISSION_GRANTED = "sms_permission_granted"
+    
     }
 
     fun putString(key: String, value: String?) {
@@ -47,16 +58,7 @@ class SecurePreferences(private val prefs: android.content.SharedPreferences) {
         prefs.edit().clear().apply()
     }
 
-    companion object {
-        const val KEY_PIN_HASH = "pin_hash"
-        const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
-        const val KEY_THEME = "theme"
-        const val KEY_CURRENCY = "currency"
-        const val KEY_FIRST_RUN = "first_run"
-        const val KEY_BACKUP_PASSWORD = "backup_password"
-        const val KEY_AUTO_BACKUP = "auto_backup"
-        const val KEY_SMS_PERMISSION_GRANTED = "sms_permission_granted"
-    }
+    
 }
 
 class AppPreferences(private val prefs: android.content.SharedPreferences) {
@@ -64,6 +66,14 @@ class AppPreferences(private val prefs: android.content.SharedPreferences) {
         fun create(context: Context): AppPreferences {
             return AppPreferences(context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE))
         }
+    
+
+        const val KEY_THEME = "theme_mode"
+        const val KEY_LANGUAGE = "language"
+        const val KEY_DEFAULT_ACCOUNT = "default_account"
+        const val KEY_SHOW_BALANCE = "show_balance"
+        const val KEY_DATE_FORMAT = "date_format"
+    
     }
 
     fun putString(key: String, value: String?) {
@@ -96,11 +106,5 @@ class AppPreferences(private val prefs: android.content.SharedPreferences) {
 
     fun getStringSet(key: String, default: Set<String> = emptySet()): Set<String> = prefs.getStringSet(key, default) ?: default
 
-    companion object {
-        const val KEY_THEME = "theme_mode"
-        const val KEY_LANGUAGE = "language"
-        const val KEY_DEFAULT_ACCOUNT = "default_account"
-        const val KEY_SHOW_BALANCE = "show_balance"
-        const val KEY_DATE_FORMAT = "date_format"
-    }
+    
 }

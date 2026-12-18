@@ -1,4 +1,5 @@
 package com.ashghar.accounting.ui.dialogs
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -59,8 +60,8 @@ fun AddTransactionDialog(
 ) {
     val isEditing = initialTransaction != null
     var selectedType by remember { mutableStateOf(initialTransaction?.type ?: TransactionType.EXPENSE) }
-    var selectedAccount by remember { mutableStateOf<AccountEntity?>(initialTransaction?.let { accounts.find { it.id == it.accountId } } ?: accounts.firstOrNull()) }
-    var selectedCategory by remember { mutableStateOf<CategoryEntity?>(initialTransaction?.let { it.categoryId?.let { categories.find { it.id == it } } } ?: categories.filter { it.type == selectedType }.firstOrNull()) }
+    var selectedAccount by remember { mutableStateOf<AccountEntity?>(initialTransaction?.let { tx -> accounts.find { it.id == tx.accountId } } ?: accounts.firstOrNull()) }
+    var selectedCategory by remember { mutableStateOf<CategoryEntity?>(initialTransaction?.categoryId?.let { catId -> categories.find { it.id == catId } } ?: categories.filter { it.type == selectedType }.firstOrNull()) }
     var amountText by remember { mutableStateOf(initialTransaction?.amount.toString() ?: "") }
     var description by remember { mutableStateOf(initialTransaction?.description ?: "") }
     var tags by remember { mutableStateOf(initialTransaction?.tags ?: "") }
@@ -94,7 +95,7 @@ fun AddTransactionDialog(
                     .fillMaxWidth()
                     .wrapContentWidth(Alignment.End)
                     .padding(16.dp)
-                    .then(androidx.compose.foundation.gestures.clickable { onDismiss() })
+                    .clickable { onDismiss() }
                     .size(24.dp))
             }
 
@@ -149,7 +150,7 @@ fun AddTransactionDialog(
                     value = amountText,
                     onValueChange = { amountText = it.filter { it.isDigit() } },
                     label = { Text(text = "مبلغ (تومان)") },
-                    keyboardOptions = androidx.compose.ui.text.input.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
                     leadingIcon = { Icon(imageVector = androidx.compose.material.icons.Icons.Default.AttachMoney, contentDescription = null) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
@@ -219,6 +220,8 @@ fun AddTransactionDialog(
                                 isManual = true,
                                 isTransfer = isTransfer,
                                 transferPairId = if (isTransfer) System.currentTimeMillis() else null,
+                                referenceId = initialTransaction?.referenceId,
+                                smsHash = initialTransaction?.smsHash,
                                 tags = tags.takeIf { it.isNotBlank() }
                             )
                             onSave(tx)
@@ -250,7 +253,7 @@ fun TypeButton(
 
     androidx.compose.material3.Button(
         onClick = onClick,
-        modifier = modifier.weight(1f),
+        modifier = modifier,
         colors = androidx.compose.material3.ButtonDefaults.buttonColors(
             containerColor = if (isSelected) color else androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
             contentColor = if (isSelected) Color.White else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
@@ -271,7 +274,7 @@ fun AccountDropdown(
 ) {
     var expanded by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
 
-    Box(modifier = modifier.weight(1f)) {
+    Box(modifier = modifier) {
         Column {
             androidx.compose.material3.TextField(
                 value = selected?.name ?: "",
@@ -292,7 +295,7 @@ fun AccountDropdown(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(16.dp)
-                                    .then(androidx.compose.foundation.gestures.clickable { onSelect(account); expanded = false }),
+                                    .clickable { onSelect(account); expanded = false },
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -338,7 +341,7 @@ fun CategoryDropdown(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(16.dp)
-                                    .then(androidx.compose.foundation.gestures.clickable { onSelect(cat); expanded = false }),
+                                    .clickable { onSelect(cat); expanded = false },
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -377,7 +380,7 @@ fun DateField(
         label = { Text(text = label) },
         readOnly = true,
         trailingIcon = { Icon(imageVector = androidx.compose.material.icons.Icons.Default.CalendarMonth, contentDescription = null) },
-        modifier = modifier.weight(1f),
+        modifier = modifier,
         singleLine = true
     )
 }
@@ -395,7 +398,7 @@ fun TimeField(
         label = { Text(text = label) },
         readOnly = true,
         trailingIcon = { Icon(imageVector = androidx.compose.material.icons.Icons.Default.AccessTime, contentDescription = null) },
-        modifier = modifier.weight(1f),
+        modifier = modifier,
         singleLine = true
     )
 }

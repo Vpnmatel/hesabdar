@@ -48,7 +48,7 @@ object CurrencyFormat {
         return builder.toAnnotatedString()
     }
 
-    fun toSpannable(amount: Long, color: Int = 0xFF1B5E20): SpannableStringBuilder {
+    fun toSpannable(amount: Long, color: Int = 0xFF1B5E20.toInt()): SpannableStringBuilder {
         val text = format(amount)
         val spannable = SpannableStringBuilder(text)
         spannable.setSpan(ForegroundColorSpan(color), 0, text.length, 0)

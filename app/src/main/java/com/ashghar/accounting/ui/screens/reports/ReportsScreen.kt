@@ -1,4 +1,7 @@
 package com.ashghar.accounting.ui.screens.reports
+import com.ashghar.accounting.ui.components.MonthlyData
+import com.ashghar.accounting.ui.components.LineEntry
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -74,7 +77,7 @@ fun ReportsScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
-                .verticalScroll(androidx.compose.foundation.layout.rememberScrollState())
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
         ) {
             Text(text = "نمای کلی", fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
 
@@ -86,14 +89,14 @@ fun ReportsScreen(
                     title = "درآمد ماه",
                     value = CurrencyFormat.format(monthlyIncome),
                     icon = androidx.compose.material.icons.Icons.Default.TrendingUp,
-                    color = 0xFF2E7D32,
+                    color = 0xFF2E7D32.toInt(),
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     title = "هزینه ماه",
                     value = CurrencyFormat.format(monthlyExpense),
                     icon = androidx.compose.material.icons.Icons.Default.TrendingDown,
-                    color = 0xFFC62828,
+                    color = 0xFFC62828.toInt(),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -108,14 +111,14 @@ fun ReportsScreen(
                     title = "درآمد سال",
                     value = CurrencyFormat.format(yearlyIncome),
                     icon = androidx.compose.material.icons.Icons.Default.CalendarMonth,
-                    color = 0xFF1565C0,
+                    color = 0xFF1565C0.toInt(),
                     modifier = Modifier.weight(1f)
                 )
                 StatCard(
                     title = "هزینه سال",
                     value = CurrencyFormat.format(yearlyExpense),
                     icon = androidx.compose.material.icons.Icons.Default.CalendarMonth,
-                    color = 0xFF6A1B9A,
+                    color = 0xFF6A1B9A.toInt(),
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -130,7 +133,7 @@ fun ReportsScreen(
                     title = "تفاوت ماهانه",
                     value = CurrencyFormat.format(abs(monthlyNet)),
                     icon = if (monthlyNet >= 0) androidx.compose.material.icons.Icons.Default.ArrowUpward else androidx.compose.material.icons.Icons.Default.ArrowDownward,
-                    color = if (monthlyNet >= 0) 0xFF2E7D32 else 0xFFC62828,
+                    color = if (monthlyNet >= 0) 0xFF2E7D32.toInt() else 0xFFC62828.toInt(),
                     trend = if (monthlyNet >= 0) "مثبت" else "منفی",
                     trendPositive = monthlyNet >= 0,
                     modifier = Modifier.weight(1f)
@@ -139,7 +142,7 @@ fun ReportsScreen(
                     title = "تفاوت سالانه",
                     value = CurrencyFormat.format(abs(yearlyNet)),
                     icon = if (yearlyNet >= 0) androidx.compose.material.icons.Icons.Default.ArrowUpward else androidx.compose.material.icons.Icons.Default.ArrowDownward,
-                    color = if (yearlyNet >= 0) 0xFF2E7D32 else 0xFFC62828,
+                    color = if (yearlyNet >= 0) 0xFF2E7D32.toInt() else 0xFFC62828.toInt(),
                     trend = if (yearlyNet >= 0) "مثبت" else "منفی",
                     trendPositive = yearlyNet >= 0,
                     modifier = Modifier.weight(1f)

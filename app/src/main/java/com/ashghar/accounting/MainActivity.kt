@@ -1,4 +1,5 @@
 package com.ashghar.accounting
+import androidx.compose.ui.draw.clip
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material.icons.Icons
@@ -74,7 +75,12 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels {
-        MainViewModel(AppDatabase.getInstance(this))
+        object : androidx.lifecycle.ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                return MainViewModel(AppDatabase.getInstance(this@MainActivity)) as T
+            }
+        }
     }
     private val securePrefs: SecurePreferences by lazy { SecurePreferences.create(this) }
     private val appPrefs: AppPreferences by lazy { AppPreferences.create(this) }
@@ -104,6 +110,8 @@ fun AppNavHost(
     securePrefs: SecurePreferences,
     appPrefs: AppPreferences
 ) {
+    val activityForTheme = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+
     val navController = rememberNavController()
     var showAddDialog by remember { mutableStateOf(false) }
     var editingTransaction by remember { mutableStateOf<com.ashghar.accounting.data.db.TransactionEntity?>(null) }
@@ -184,7 +192,7 @@ fun AppNavHost(
                 yearlyIncome = yearlyIncome,
                 yearlyExpense = yearlyExpense,
                 expenseByCategory = expenseByCategory,
-                monthlyComparison = monthlyComparison,
+                monthlyComparison = monthlyComparison.map { com.ashghar.accounting.ui.components.MonthlyData(it.month, it.income, it.expense) },
                 dailyTrend = dailyTrend.map { com.ashghar.accounting.ui.components.LineEntry(it.date, it.net) },
                 topExpenses = topExpenses
             )
@@ -222,7 +230,7 @@ fun AppNavHost(
                 onToggleBiometric = { /* TODO */ },
                 onThemeChange = { theme ->
                     appPrefs.putInt(AppPreferences.KEY_THEME, theme)
-                    recreate()
+                    activityForTheme?.recreate()
                 },
                 onLogout = { /* TODO */ }
             )
@@ -272,7 +280,7 @@ fun BottomNavBar(
                 label = { Text(text = item.label, fontSize = 10.sp) },
                 selected = selected,
                 onClick = { navController.navigate(item.route) { popUpTo(navController.graph.findStartDestination().id) { inclusive = true }; launchSingleTop = true } },
-                colors = androidx.compose.material3.NavigationBarDefaults.NavigationBarItemColors(
+                colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
                     selectedIconColor = MaterialTheme.colorScheme.primary,
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     selectedLabelColor = MaterialTheme.colorScheme.primary,

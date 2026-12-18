@@ -1,4 +1,5 @@
 package com.ashghar.accounting.ui.screens.settings
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -73,7 +74,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
-                .verticalScroll(androidx.compose.foundation.layout.rememberScrollState())
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
         ) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -323,7 +324,7 @@ fun ActionRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 12.dp)
-            .then(androidx.compose.foundation.gestures.clickable { onClick() }),
+            .clickable { onClick() },
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {

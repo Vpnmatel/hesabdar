@@ -181,13 +181,11 @@ fun CategoryChip(
     val bgColor = if (isSelected) Color(color) else Color(color).copy(alpha = 0.12f)
     val textColor = if (isSelected) Color.White else Color(color)
 
-    androidx.compose.material3.Chip(
+    androidx.compose.material3.Surface(
         onClick = onClick,
         modifier = modifier,
-        colors = androidx.compose.material3.ChipDefaults.chipColors(
-            containerColor = bgColor,
-            contentColor = textColor
-        ),
+        color = bgColor,
+        contentColor = textColor,
         shape = RoundedCornerShape(20.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

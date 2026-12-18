@@ -1,4 +1,7 @@
 package com.ashghar.accounting.ui.components
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -33,7 +36,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -53,11 +55,14 @@ fun PieChart(
     val total = data.sumOf { it.value }
     if (total == 0L) {
         Box(modifier = modifier.fillMaxSize().height(200.dp), contentAlignment = Alignment.Center) {
-            Text(text = "داده‌ای برای نمایش وجود ندارد", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text = "داده‌ای برای نمایش وجود ندارد", color = chartOnSurfaceVariant)
         }
         return
     }
 
+    val chartOutlineVariant = chartOutlineVariant
+    val chartOnSurface = chartOnSurface
+    val chartOnSurfaceVariant = chartOnSurfaceVariant
     Canvas(modifier = modifier.fillMaxSize().aspectRatio(1f)) {
         val centerX = size.width / 2f
         val centerY = size.height / 2f
@@ -71,16 +76,8 @@ fun PieChart(
             if (sweepAngle > 0.5f) {
                 val path = Path().apply {
                     moveTo(centerX, centerY)
-                    arcTo(
-                        centerX - radius, centerY - radius,
-                        centerX + radius, centerY + radius,
-                        currentAngle, sweepAngle, false
-                    )
-                    arcTo(
-                        centerX - innerRadius, centerY - innerRadius,
-                        centerX + innerRadius, centerY + innerRadius,
-                        currentAngle + sweepAngle, -sweepAngle, false
-                    )
+                    arcTo(androidx.compose.ui.geometry.Rect(centerX - radius, centerY - radius, centerX + radius, centerY + radius), currentAngle, sweepAngle, false)
+                    arcTo(androidx.compose.ui.geometry.Rect(centerX - innerRadius, centerY - innerRadius, centerX + innerRadius, centerY + innerRadius), currentAngle + sweepAngle, -sweepAngle, false)
                     close()
                 }
                 drawPath(path, slice.color)
@@ -93,7 +90,7 @@ fun PieChart(
             data.forEach { slice ->
                 val sweepAngle = (slice.value.toFloat() / total) * 360f
                 if (sweepAngle > 5f) {
-                    val midAngle = Math.toRadians(currentAngle + sweepAngle / 2).toFloat()
+                    val midAngle = Math.toRadians((currentAngle + sweepAngle / 2).toDouble()).toFloat()
                     val labelRadius = (radius + innerRadius) / 2f
                     val x = centerX + labelRadius * cos(midAngle)
                     val y = centerY + labelRadius * sin(midAngle)
@@ -128,9 +125,12 @@ fun BarChart(
     barColor: Color = androidx.compose.material3.MaterialTheme.colorScheme.primary
 ) {
     val max = maxValue ?: data.maxOfOrNull { it.value } ?: 1f
-    val barWidth = 32.dp.toPx()
-    val spacing = 16.dp.toPx()
+    val barWidth = with(androidx.compose.ui.platform.LocalDensity.current) { 32.dp.toPx() }
+    val spacing = with(androidx.compose.ui.platform.LocalDensity.current) { 16.dp.toPx() }
 
+    val chartOutlineVariant = chartOutlineVariant
+    val chartOnSurface = chartOnSurface
+    val chartOnSurfaceVariant = chartOnSurfaceVariant
     Canvas(modifier = modifier.fillMaxWidth().height(200.dp)) {
         val bottom = size.height - 40f
         val top = 40f
@@ -138,7 +138,7 @@ fun BarChart(
         val startX = 40f
 
         drawLine(
-            color = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant,
+            color = chartOutlineVariant,
             start = androidx.compose.ui.geometry.Offset(startX, bottom),
             end = androidx.compose.ui.geometry.Offset(size.width - 20f, bottom),
             strokeWidth = 1f
@@ -152,8 +152,7 @@ fun BarChart(
             drawRect(
                 color = barColor,
                 topLeft = androidx.compose.ui.geometry.Offset(x, y),
-                size = androidx.compose.ui.geometry.Size(barWidth, barHeight),
-                cornerRadius = androidx.compose.ui.geometry.Size(4f, 4f)
+                size = androidx.compose.ui.geometry.Size(barWidth, barHeight))
             )
 
             if (showValues && entry.value > 0) {
@@ -161,7 +160,7 @@ fun BarChart(
                     text = CurrencyFormat.formatRaw(entry.value.toLong()),
                     x = x + barWidth / 2f,
                     y = y - 4f,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                    color = chartOnSurface,
                     fontSize = 10.sp,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
@@ -171,7 +170,7 @@ fun BarChart(
                 text = entry.label,
                 x = x + barWidth / 2f,
                 y = bottom + 20f,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                color = chartOnSurfaceVariant,
                 fontSize = 10.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
@@ -191,8 +190,11 @@ fun LineChart(
     color: Color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
     fillArea: Boolean = true
 ) {
+    val chartOutlineVariant = chartOutlineVariant
+    val chartOnSurface = chartOnSurface
+    val chartOnSurfaceVariant = chartOnSurfaceVariant
     Canvas(modifier = modifier.fillMaxWidth().height(200.dp)) {
-        if (data.size < 2) return
+        if (data.size < 2) return@Canvas
 
         val paddingLeft = 50f
         val paddingRight = 20f
@@ -236,7 +238,7 @@ fun LineChart(
         drawPath(
             path = linePath,
             color = color,
-            style = androidx.compose.ui.graphics.DrawingStyle.Stroke(3f)
+            style = androidx.compose.ui.graphics.drawscope.Stroke(3f)
         )
 
         points.forEach { point ->
@@ -258,7 +260,7 @@ fun LineChart(
                 text = entry.label,
                 x = x,
                 y = size.height - paddingBottom + 15f,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                color = chartOnSurfaceVariant,
                 fontSize = 10.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
@@ -266,10 +268,9 @@ fun LineChart(
     }
 }
 
-data class LineEntry(
-    val label: String,
-    val value: Float
-)
+data class LineEntry(val label: String, val value: Float) {
+    constructor(label: String, value: Long) : this(label, value.toFloat())
+}
 
 @Composable
 fun MonthlyComparisonChart(
@@ -280,6 +281,10 @@ fun MonthlyComparisonChart(
     val maxExpense = monthlyData.maxOfOrNull { it.expense } ?: 1f
     val maxValue = max(maxIncome, maxExpense)
 
+    val chartOutlineVariant = chartOutlineVariant
+    val chartOnSurface = chartOnSurface
+    val chartOnSurfaceVariant = chartOnSurfaceVariant
+    Column(modifier = modifier.fillMaxWidth()) {
     Canvas(modifier = modifier.fillMaxWidth().height(220.dp)) {
         val paddingLeft = 50f
         val paddingRight = 20f
@@ -293,7 +298,7 @@ fun MonthlyComparisonChart(
         val groupSpacing = (chartWidth - monthlyData.size * groupWidth) / (monthlyData.size + 1)
 
         drawLine(
-            color = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant,
+            color = chartOutlineVariant,
             start = androidx.compose.ui.geometry.Offset(paddingLeft, size.height - paddingBottom),
             end = androidx.compose.ui.geometry.Offset(size.width - paddingRight, size.height - paddingBottom),
             strokeWidth = 1f
@@ -311,29 +316,28 @@ fun MonthlyComparisonChart(
             drawRect(
                 color = Color(0xFF2E7D32),
                 topLeft = androidx.compose.ui.geometry.Offset(incomeX, baseY - incomeHeight),
-                size = androidx.compose.ui.geometry.Size(barWidth, incomeHeight),
-                cornerRadius = androidx.compose.ui.geometry.Size(3f, 3f)
+                size = androidx.compose.ui.geometry.Size(barWidth, incomeHeight))
             )
 
             drawRect(
                 color = Color(0xFFC62828),
                 topLeft = androidx.compose.ui.geometry.Offset(expenseX, baseY - expenseHeight),
-                size = androidx.compose.ui.geometry.Size(barWidth, expenseHeight),
-                cornerRadius = androidx.compose.ui.geometry.Size(3f, 3f)
+                size = androidx.compose.ui.geometry.Size(barWidth, expenseHeight))
             )
 
             drawText(
                 text = entry.month,
                 x = groupX + groupWidth / 2f,
                 y = baseY + 20f,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                color = chartOnSurfaceVariant,
                 fontSize = 10.sp,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
         }
 
-        val legendY = paddingTop + 10f
-        Row(modifier = Modifier.padding(left = paddingLeft.dp)) {
+            }
+    
+        Row(modifier = Modifier.padding(start = 16.dp, top = 8.dp)) {
             Box(modifier = Modifier.size(12.dp).background(Color(0xFF2E7D32)).clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp)))
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(6.dp))
             Text(text = "درآمد", fontSize = 11.sp)
@@ -345,8 +349,32 @@ fun MonthlyComparisonChart(
     }
 }
 
-data class MonthlyData(
-    val month: String,
-    val income: Float,
-    val expense: Float
-)
+data class MonthlyData(val month: String, val income: Float, val expense: Float) {
+    constructor(month: String, income: Long, expense: Long) : this(month, income.toFloat(), expense.toFloat())
+}
+
+
+private fun DrawScope.drawText(
+    text: String,
+    x: Float,
+    y: Float,
+    color: Color = Color.Gray,
+    fontSize: androidx.compose.ui.unit.TextUnit = 10.sp,
+    textAlign: androidx.compose.ui.text.style.TextAlign = androidx.compose.ui.text.style.TextAlign.Center
+) {
+    val paint = android.graphics.Paint().apply {
+        this.color = color.toArgb()
+        textSize = fontSize.toPx()
+        isAntiAlias = true
+        this.textAlign = when (textAlign) {
+            androidx.compose.ui.text.style.TextAlign.Left,
+            androidx.compose.ui.text.style.TextAlign.Start -> android.graphics.Paint.Align.LEFT
+            androidx.compose.ui.text.style.TextAlign.Right,
+            androidx.compose.ui.text.style.TextAlign.End -> android.graphics.Paint.Align.RIGHT
+            else -> android.graphics.Paint.Align.CENTER
+        }
+    }
+    text.split("\n").forEachIndexed { i, line ->
+        drawContext.canvas.nativeCanvas.drawText(line, x, y + i * paint.textSize * 1.2f, paint)
+    }
+}

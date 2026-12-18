@@ -226,7 +226,7 @@ object CsvExporter {
         val dateFormat = SimpleDateFormat("yyyy/MM/dd", Locale.getDefault())
 
         while (reader.readLine().also { line = it } != null) {
-            line = line.trim()
+            line = line!!.trim()
             if (line.isEmpty() || line.startsWith("#")) continue
 
             when {
@@ -296,7 +296,7 @@ object CsvExporter {
             cardType = CardType.valueOf(fields[5]),
             initialBalance = fields[6].toLongOrNull() ?: 0,
             currentBalance = fields[7].toLongOrNull() ?: 0,
-            color = fields[8].toIntOrNull() ?: 0xFF1B5E20,
+            color = fields[8].toIntOrNull() ?: 0xFF1B5E20.toInt(),
             icon = fields[9],
             isActive = fields[10] == "بله",
             createdAt = dateFormat.parse(fields[11]) ?: Date(),
@@ -309,7 +309,7 @@ object CsvExporter {
             id = fields[0].toLongOrNull() ?: 0,
             name = fields[1],
             icon = fields[2],
-            color = fields[3].toIntOrNull() ?: 0xFF1B5E20,
+            color = fields[3].toIntOrNull() ?: 0xFF1B5E20.toInt(),
             type = TransactionType.valueOf(fields[4]),
             parentId = fields[5].toLongOrNull(),
             isSystem = fields[6] == "بله",

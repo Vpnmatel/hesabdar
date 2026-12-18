@@ -1,4 +1,5 @@
 package com.ashghar.accounting.ui.screens.debts
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -179,11 +180,10 @@ fun TypeTab(
 ) {
     val color = if (type == DebtType.LEND) Color(0xFF2E7D32) else Color(0xFFC62828)
 
-    androidx.compose.material3.SegmentedButton(
-        selected = isSelected,
+    androidx.compose.material3.Button(
         onClick = onClick,
-        modifier = modifier.weight(1f),
-        colors = androidx.compose.material3.SegmentedButtonDefaults.segmentedButtonColors(
+        modifier = modifier,
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
             containerColor = if (isSelected) color else androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
             contentColor = if (isSelected) Color.White else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
         ),

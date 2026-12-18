@@ -1,4 +1,5 @@
 package com.ashghar.accounting.ui.viewmodel
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -128,7 +129,7 @@ class MainViewModel(private val database: AppDatabase) : ViewModel() {
     private fun loadDebts() {
         viewModelScope.launch {
             _debts.value = debtRepository.getUnpaid()
-            _debtTotals.value = debtRepository.getTotals()?.let { it.lend ?: 0L to it.borrow ?: 0L } ?: 0 to 0
+            _debtTotals.value = debtRepository.getTotals()?.let { Pair(it.lend ?: 0L, it.borrow ?: 0L) } ?: Pair(0L, 0L)
         }
     }
 
@@ -162,7 +163,7 @@ class MainViewModel(private val database: AppDatabase) : ViewModel() {
             val expenseCats = transactionRepository.getExpenseByCategory(startOfYear, endOfYear)
             val categoryMap = _categories.value.associateBy({ it.id }, { it.name })
             _expenseByCategory.value = expenseCats.map { (catId, total) ->
-                categoryMap[catId] ?: "نامشخص" to total
+                Pair(categoryMap[catId] ?: "نامشخص", total)
             }.sortedByDescending { it.second }.take(10)
 
             val monthly = transactionRepository.getMonthlyComparison(startOfYear, endOfYear)

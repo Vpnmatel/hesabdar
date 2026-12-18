@@ -162,7 +162,7 @@ fun TransactionsScreen(
 
         androidx.compose.material3.FloatingActionButton(
             onClick = onAddTransaction,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
+            modifier = Modifier.align(Alignment.End).padding(16.dp)
         ) {
             Icon(imageVector = androidx.compose.material.icons.Icons.Default.Add, contentDescription = "افزودن تراکنش", modifier = Modifier.size(24.dp))
         }
@@ -184,7 +184,7 @@ fun FilterChip(
         onClick = onClick,
         label = { Text(text = label, color = textColor, fontSize = 12.sp) },
         modifier = modifier,
-        colors = androidx.compose.material3.ChipDefaults.filterChipColors(
+        colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
             containerColor = color,
             selectedContainerColor = color
         ),

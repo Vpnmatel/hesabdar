@@ -112,7 +112,7 @@ fun CategoriesScreen(
 
         androidx.compose.material3.FloatingActionButton(
             onClick = onAddCategory,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp)
+            modifier = Modifier.align(Alignment.End).padding(16.dp)
         ) {
             Icon(imageVector = androidx.compose.material.icons.Icons.Default.Add, contentDescription = "افزودن دسته", modifier = Modifier.size(24.dp))
         }
@@ -129,11 +129,10 @@ fun TypeTab(
 ) {
     val color = if (type == TransactionType.INCOME) Color(0xFF2E7D32) else Color(0xFFC62828)
 
-    androidx.compose.material3.SegmentedButton(
-        selected = isSelected,
+    androidx.compose.material3.Button(
         onClick = onClick,
-        modifier = modifier.weight(1f),
-        colors = androidx.compose.material3.SegmentedButtonDefaults.segmentedButtonColors(
+        modifier = modifier,
+        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
             containerColor = if (isSelected) color else androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
             contentColor = if (isSelected) Color.White else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
         ),
@@ -229,10 +228,10 @@ fun CategoryRow(
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    androidx.compose.material3.IconButton(onClick = { onEditCategory(sub) }) {
+                                    androidx.compose.material3.IconButton(onClick = { onEdit() }) {
                                         Icon(imageVector = androidx.compose.material.icons.Icons.Default.Edit, contentDescription = "ویرایش", modifier = Modifier.size(16.dp))
                                     }
-                                    androidx.compose.material3.IconButton(onClick = { onDeleteCategory(sub) }) {
+                                    androidx.compose.material3.IconButton(onClick = { onDelete() }) {
                                         Icon(imageVector = androidx.compose.material.icons.Icons.Default.Delete, contentDescription = "حذف", tint = Color(0xFFC62828), modifier = Modifier.size(16.dp))
                                     }
                                 }

@@ -354,6 +354,7 @@ object SmsParser {
         val keywords = when (type) {
             TransactionType.INCOME -> listOf("واریز", "دریافت", "حقوق", "ماشات", "پاداش", "بازگشت", "عودت")
             TransactionType.EXPENSE -> listOf("خرید", "برداشت", "پرداخت", "تراکنش", "کارت‌به‌کارت", "POS", "شاپرک")
+            TransactionType.TRANSFER -> listOf("انتقال", "کارت‌به‌کارت", "پایا", "ساتنا")
         }
         for (kw in keywords) {
             if (text.contains(kw)) return kw
