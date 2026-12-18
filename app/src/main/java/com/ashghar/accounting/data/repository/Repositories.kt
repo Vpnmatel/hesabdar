@@ -1,7 +1,7 @@
 package com.ashghar.accounting.data.repository
+import com.ashghar.accounting.data.db.*
 
 import com.ashghar.accounting.data.db.AppDatabase
-import com.ashghar.accounting.data.db.Daos
 import com.ashghar.accounting.data.db.*
 import com.ashghar.accounting.util.JalaliCalendar
 import java.util.Date
@@ -50,13 +50,13 @@ class TransactionRepository(private val db: AppDatabase) {
     suspend fun searchByAmount(amount: Long): List<TransactionEntity> = db.transactionDao().searchByAmount(amount)
     suspend fun getForReport(accountId: Long, start: Date, end: Date): List<TransactionEntity> =
         db.transactionDao().getForReport(accountId, start, end)
-    suspend fun getSumByAccountAndDateRange(accountId: Long, start: Date, end: Date): Daos.SumResult? =
+    suspend fun getSumByAccountAndDateRange(accountId: Long, start: Date, end: Date): SumResult? =
         db.transactionDao().getSumByAccountAndDateRange(accountId, start, end)
-    suspend fun getTotalSumByDateRange(start: Date, end: Date): Daos.SumResult? =
+    suspend fun getTotalSumByDateRange(start: Date, end: Date): SumResult? =
         db.transactionDao().getTotalSumByDateRange(start, end)
-    suspend fun getExpenseByCategory(start: Date, end: Date): List<Daos.CategorySum> =
+    suspend fun getExpenseByCategory(start: Date, end: Date): List<CategorySum> =
         db.transactionDao().getExpenseByCategory(start, end)
-    suspend fun getMonthlyComparison(start: Date, end: Date): List<Daos.MonthlySum> =
+    suspend fun getMonthlyComparison(start: Date, end: Date): List<MonthlySum> =
         db.transactionDao().getMonthlyComparison(start, end)
     suspend fun getTransferPair(pairId: Long): List<TransactionEntity> = db.transactionDao().getTransferPair(pairId)
     suspend fun countByAccount(accountId: Long): Int = db.transactionDao().countByAccount(accountId)
@@ -75,7 +75,7 @@ class DebtRepository(private val db: AppDatabase) {
     suspend fun getUnpaid(): List<DebtEntity> = db.debtDao().getUnpaid()
     suspend fun getByType(type: DebtType): List<DebtEntity> = db.debtDao().getByType(type)
     suspend fun getOverdue(date: Date = Date()): List<DebtEntity> = db.debtDao().getOverdue(date)
-    suspend fun getTotals(): Daos.DebtTotals? = db.debtDao().getTotals()
+    suspend fun getTotals(): DebtTotals? = db.debtDao().getTotals()
     suspend fun insertDebt(debt: DebtEntity): Long = db.debtDao().insert(debt)
     suspend fun updateDebt(debt: DebtEntity): Int = db.debtDao().update(debt)
     suspend fun deleteDebt(debt: DebtEntity): Int = db.debtDao().delete(debt)

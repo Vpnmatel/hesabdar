@@ -16,7 +16,7 @@ data class AccountEntity(
     val cardType: CardType = CardType.DEBIT,
     val initialBalance: Long = 0,
     val currentBalance: Long = 0,
-    val color: Int = 0xFF1B5E20,
+    val color: Int = 0xFF1B5E20.toInt(),
     val icon: String = "credit_card",
     val isActive: Boolean = true,
     val createdAt: Date = Date(),

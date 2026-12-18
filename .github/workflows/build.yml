@@ -25,8 +25,15 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          gradle --version
-          gradle assembleDebug --no-daemon --stacktrace
+          set +e
+          gradle assembleDebug --no-daemon --console=plain > build.log 2>&1
+          EXIT_CODE=$?
+          if [ $EXIT_CODE -ne 0 ]; then
+            echo "===== SUMMARY OF ALL ERRORS ====="
+            grep -E '^e: ' build.log || tail -n 80 build.log
+            exit $EXIT_CODE
+          fi
+          tail -n 30 build.log
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
