@@ -112,7 +112,7 @@ fun SettingsScreen(
                         icon = androidx.compose.material.icons.Icons.Default.Lock,
                         trailing = {
                             androidx.compose.material3.TextButton(onClick = onChangePinClick) {
-                                Text(text = if (hasPin) "تغییر" : "تنظیم")
+                                Text(text = if (hasPin) "تغییر" else "تنظیم")
                             }
                         }
                     )

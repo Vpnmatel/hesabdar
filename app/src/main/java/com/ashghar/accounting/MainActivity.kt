@@ -94,7 +94,7 @@ fun AppNavHost(
 ) {
     val navController = rememberNavController()
     var showAddDialog by remember { mutableStateOf(false) }
-    var editingTransaction by remember { mutableStateOf<com.ashghar.accounting.data.db.Entities.TransactionEntity?>(null) }
+    var editingTransaction by remember { mutableStateOf<com.ashghar.accounting.data.db.TransactionEntity?>(null) }
 
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()

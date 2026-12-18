@@ -6,13 +6,13 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Delete
-import com.ashghar.accounting.data.db.Entities.AccountEntity
-import com.ashghar.accounting.data.db.Entities.CategoryEntity
-import com.ashghar.accounting.data.db.Entities.TransactionEntity
-import com.ashghar.accounting.data.db.Entities.BudgetEntity
-import com.ashghar.accounting.data.db.Entities.DebtEntity
-import com.ashghar.accounting.data.db.Entities.RecurringTransactionEntity
-import com.ashghar.accounting.data.db.Entities.SmsLogEntity
+import com.ashghar.accounting.data.db.AccountEntity
+import com.ashghar.accounting.data.db.CategoryEntity
+import com.ashghar.accounting.data.db.TransactionEntity
+import com.ashghar.accounting.data.db.BudgetEntity
+import com.ashghar.accounting.data.db.DebtEntity
+import com.ashghar.accounting.data.db.RecurringTransactionEntity
+import com.ashghar.accounting.data.db.SmsLogEntity
 import java.util.Date
 
 @Dao
@@ -57,7 +57,7 @@ interface CategoryDao {
     suspend fun delete(category: CategoryEntity): Int
 
     @Query("SELECT * FROM categories WHERE type = :type ORDER BY sortOrder, name")
-    suspend fun getByType(type: com.ashghar.accounting.data.db.Entities.TransactionType): List<CategoryEntity>
+    suspend fun getByType(type: com.ashghar.accounting.data.db.TransactionType): List<CategoryEntity>
 
     @Query("SELECT * FROM categories WHERE parentId IS NULL ORDER BY sortOrder, name")
     suspend fun getRootCategories(): List<CategoryEntity>
@@ -99,7 +99,7 @@ interface TransactionDao {
     suspend fun getByCategory(categoryId: Long): List<TransactionEntity>
 
     @Query("SELECT * FROM transactions WHERE type = :type ORDER BY transactionDate DESC LIMIT :limit OFFSET :offset")
-    suspend fun getByType(type: com.ashghar.accounting.data.db.Entities.TransactionType, limit: Int, offset: Int): List<TransactionEntity>
+    suspend fun getByType(type: com.ashghar.accounting.data.db.TransactionType, limit: Int, offset: Int): List<TransactionEntity>
 
     @Query("SELECT * FROM transactions WHERE transactionDate BETWEEN :startDate AND :endDate ORDER BY transactionDate DESC, transactionTime DESC")
     suspend fun getByDateRange(startDate: Date, endDate: Date): List<TransactionEntity>
@@ -175,7 +175,7 @@ interface DebtDao {
     suspend fun getUnpaid(): List<DebtEntity>
 
     @Query("SELECT * FROM debts WHERE type = :type ORDER BY createdAt DESC")
-    suspend fun getByType(type: com.ashghar.accounting.data.db.Entities.DebtType): List<DebtEntity>
+    suspend fun getByType(type: com.ashghar.accounting.data.db.DebtType): List<DebtEntity>
 
     @Query("SELECT * FROM debts WHERE dueDate IS NOT NULL AND dueDate <= :date AND isPaid = 0")
     suspend fun getOverdue(date: Date): List<DebtEntity>

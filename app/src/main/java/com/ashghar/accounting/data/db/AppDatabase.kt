@@ -6,7 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.ashghar.accounting.data.db.converters.DateConverter
-import com.ashghar.accounting.data.db.Entities.*
+import com.ashghar.accounting.data.db.*
 
 @Database(
     entities = [

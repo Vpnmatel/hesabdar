@@ -2,7 +2,7 @@ package com.ashghar.accounting.data.repository
 
 import com.ashghar.accounting.data.db.AppDatabase
 import com.ashghar.accounting.data.db.Daos
-import com.ashghar.accounting.data.db.Entities.*
+import com.ashghar.accounting.data.db.*
 import com.ashghar.accounting.util.JalaliCalendar
 import java.util.Date
 

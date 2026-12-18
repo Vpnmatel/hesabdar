@@ -28,9 +28,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
-import com.ashghar.accounting.data.db.Entities.BudgetEntity
-import com.ashghar.accounting.data.db.Entities.CategoryEntity
-import com.ashghar.accounting.data.db.Entities.TransactionType
+import com.ashghar.accounting.data.db.BudgetEntity
+import com.ashghar.accounting.data.db.CategoryEntity
+import com.ashghar.accounting.data.db.TransactionType
 import com.ashghar.accounting.ui.components.AmountText
 import com.ashghar.accounting.util.CurrencyFormat
 

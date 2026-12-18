@@ -105,7 +105,7 @@ fun TransactionCard(
     categoryIcon: ImageVector,
     categoryColor: Int,
     amount: Long,
-    type: com.ashghar.accounting.data.db.Entities.TransactionType,
+    type: com.ashghar.accounting.data.db.TransactionType,
     date: String,
     time: String,
     onClick: () -> Unit,
@@ -144,10 +144,10 @@ fun TransactionCard(
                 Column(horizontalAlignment = Alignment.End) {
                     AmountText(
                         amount = amount,
-                        isIncome = type == com.ashghar.accounting.data.db.Entities.TransactionType.INCOME,
+                        isIncome = type == com.ashghar.accounting.data.db.TransactionType.INCOME,
                         fontSize = 14
                     )
-                    if (type == com.ashghar.accounting.data.db.Entities.TransactionType.TRANSFER) {
+                    if (type == com.ashghar.accounting.data.db.TransactionType.TRANSFER) {
                         Text(text = "انتقال", fontSize = 10.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.primary)
                     }
                 }

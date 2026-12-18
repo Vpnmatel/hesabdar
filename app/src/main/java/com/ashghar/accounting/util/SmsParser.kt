@@ -1,7 +1,7 @@
 package com.ashghar.accounting.util
 
-import com.ashghar.accounting.data.db.Entities.TransactionEntity
-import com.ashghar.accounting.data.db.Entities.TransactionType
+import com.ashghar.accounting.data.db.TransactionEntity
+import com.ashghar.accounting.data.db.TransactionType
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

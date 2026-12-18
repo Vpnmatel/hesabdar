@@ -32,9 +32,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
-import com.ashghar.accounting.data.db.Entities.AccountEntity
-import com.ashghar.accounting.data.db.Entities.TransactionEntity
-import com.ashghar.accounting.data.db.Entities.TransactionType
+import com.ashghar.accounting.data.db.AccountEntity
+import com.ashghar.accounting.data.db.TransactionEntity
+import com.ashghar.accounting.data.db.TransactionType
 import com.ashghar.accounting.ui.components.AmountText
 import com.ashghar.accounting.util.CurrencyFormat
 import com.ashghar.accounting.util.JalaliCalendar

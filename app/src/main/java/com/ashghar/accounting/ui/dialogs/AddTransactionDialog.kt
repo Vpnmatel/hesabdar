@@ -28,10 +28,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
-import com.ashghar.accounting.data.db.Entities.AccountEntity
-import com.ashghar.accounting.data.db.Entities.CategoryEntity
-import com.ashghar.accounting.data.db.Entities.TransactionEntity
-import com.ashghar.accounting.data.db.Entities.TransactionType
+import com.ashghar.accounting.data.db.AccountEntity
+import com.ashghar.accounting.data.db.CategoryEntity
+import com.ashghar.accounting.data.db.TransactionEntity
+import com.ashghar.accounting.data.db.TransactionType
 import com.ashghar.accounting.util.CurrencyFormat
 import com.ashghar.accounting.util.JalaliCalendar
 import java.util.Date
@@ -215,7 +215,7 @@ fun AddTransactionDialog(
                     modifier = Modifier.weight(1f),
                     enabled = amountText.toLongOrNull() ?: 0L > 0 && selectedAccount != null
                 ) {
-                    Text(text = if (isEditing) "ذخیره" : "افزودن", fontWeight = FontWeight.Medium)
+                    Text(text = if (isEditing) "ذخیره" else "افزودن", fontWeight = FontWeight.Medium)
                 }
             }
         }

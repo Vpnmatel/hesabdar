@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
-import com.ashghar.accounting.data.db.Entities.*
+import com.ashghar.accounting.data.db.*
 import com.ashghar.accounting.data.repository.TransactionRepository
 import java.io.OutputStream
 import java.io.OutputStreamWriter
@@ -106,11 +106,11 @@ object CsvExporter {
                 tx.transactionTime,
                 typeStr,
                 tx.amount,
-                account?.name ?? "نامشخص",
-                category?.name ?? "بدون دسته",
-                tx.description ?? "",
-                tx.tags ?? "",
-                tx.referenceId ?? "",
+                account?.name ?: "نامشخص",
+                category?.name ?: "بدون دسته",
+                tx.description ?: "",
+                tx.tags ?: "",
+                tx.referenceId ?: "",
                 if (tx.isManual) "بله" else "خیر",
                 if (tx.isTransfer) "بله" else "خیر"
             )
@@ -149,7 +149,7 @@ object CsvExporter {
         for (c in categories) {
             writer.write(buildCsvRow(
                 c.id, c.name, c.icon, c.color, c.type.name,
-                c.parentId?.toString() ?? "", if (c.isSystem) "بله" else "خیر", c.sortOrder
+                c.parentId?.toString() ?: "", if (c.isSystem) "بله" else "خیر", c.sortOrder
             ) + "\n")
         }
 
@@ -157,11 +157,11 @@ object CsvExporter {
         writer.write("شناسه,حساب,دسته‌بندی,مبلغ,نوع,توضیحات,تاریخ,ساعت,شماره مرجع,هش پیامک,دستی,انتقال,جفت انتقال,برچسب‌ها,تاریخ ایجاد\n")
         for (tx in transactions) {
             writer.write(buildCsvRow(
-                tx.id, tx.accountId, tx.categoryId?.toString() ?? "", tx.amount, tx.type.name,
-                tx.description ?? "", dateFormat.format(tx.transactionDate), tx.transactionTime,
-                tx.referenceId ?? "", tx.smsHash ?? "", if (tx.isManual) "بله" else "خیر",
-                if (tx.isTransfer) "بله" else "خیر", tx.transferPairId?.toString() ?? "",
-                tx.tags ?? "", dateFormat.format(tx.createdAt)
+                tx.id, tx.accountId, tx.categoryId?.toString() ?: "", tx.amount, tx.type.name,
+                tx.description ?: "", dateFormat.format(tx.transactionDate), tx.transactionTime,
+                tx.referenceId ?: "", tx.smsHash ?: "", if (tx.isManual) "بله" else "خیر",
+                if (tx.isTransfer) "بله" else "خیر", tx.transferPairId?.toString() ?: "",
+                tx.tags ?: "", dateFormat.format(tx.createdAt)
             ) + "\n")
         }
 
@@ -170,7 +170,7 @@ object CsvExporter {
         for (b in budgets) {
             writer.write(buildCsvRow(
                 b.id, b.categoryId, b.amount, b.period.name,
-                dateFormat.format(b.startDate), b.endDate?.let { dateFormat.format(it) } ?? "",
+                dateFormat.format(b.startDate), b.endDate?.let { dateFormat.format(it) } ?: "",
                 b.alertThreshold, if (b.isActive) "بله" else "خیر"
             ) + "\n")
         }
@@ -179,9 +179,9 @@ object CsvExporter {
         writer.write("شناسه,نام شخص,شماره تلفن,مبلغ,نوع,توضیحات,تاریخ سررسید,پرداخت شده,تاریخ پرداخت\n")
         for (d in debts) {
             writer.write(buildCsvRow(
-                d.id, d.personName, d.personPhone ?? "", d.amount, d.type.name,
-                d.description ?? "", d.dueDate?.let { dateFormat.format(it) } ?? "",
-                if (d.isPaid) "بله" else "خیر", d.paidDate?.let { dateFormat.format(it) } ?? ""
+                d.id, d.personName, d.personPhone ?: "", d.amount, d.type.name,
+                d.description ?: "", d.dueDate?.let { dateFormat.format(it) } ?: "",
+                if (d.isPaid) "بله" else "خیر", d.paidDate?.let { dateFormat.format(it) } ?: ""
             ) + "\n")
         }
 

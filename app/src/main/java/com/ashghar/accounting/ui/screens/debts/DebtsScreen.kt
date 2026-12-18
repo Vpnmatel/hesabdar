@@ -27,8 +27,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
-import com.ashghar.accounting.data.db.Entities.DebtEntity
-import com.ashghar.accounting.data.db.Entities.DebtType
+import com.ashghar.accounting.data.db.DebtEntity
+import com.ashghar.accounting.data.db.DebtType
 import com.ashghar.accounting.ui.components.AmountText
 import com.ashghar.accounting.util.CurrencyFormat
 import com.ashghar.accounting.util.JalaliCalendar
