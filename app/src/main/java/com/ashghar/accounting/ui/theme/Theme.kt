@@ -1,4 +1,19 @@
 package com.ashghar.accounting.ui.theme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.StrokeCap
+import kotlin.math.abs
+import kotlin.math.absoluteValue
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -33,7 +48,6 @@ private val LightColorScheme = lightColorScheme(
     outlineVariant = Color(0xFFE0E0E0),
     inverseSurface = Color(0xFF313131),
     inverseOnSurface = Color(0xFFF5F5F5),
-    shadow = Color(0xFF000000),
     scrim = Color(0xFF000000),
     surfaceTint = Color(0xFF1B5E20)
 )
@@ -65,7 +79,6 @@ private val DarkColorScheme = darkColorScheme(
     outlineVariant = Color(0xFF424242),
     inverseSurface = Color(0xFFEEEEEE),
     inverseOnSurface = Color(0xFF313131),
-    shadow = Color(0xFF000000),
     scrim = Color(0xFF000000),
     surfaceTint = Color(0xFF81C784)
 )

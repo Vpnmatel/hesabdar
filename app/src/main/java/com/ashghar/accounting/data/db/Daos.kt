@@ -134,9 +134,6 @@ interface TransactionDao {
     @Query("SELECT COUNT(*) FROM transactions WHERE accountId = :accountId")
     suspend fun countByAccount(accountId: Long): Int
 
-    data class SumResult(val income: Long?, val expense: Long?)
-    data class CategorySum(val categoryId: Long, val total: Long)
-    data class MonthlySum(val month: String, val income: Long?, val expense: Long?)
 }
 
 @Dao
@@ -183,7 +180,6 @@ interface DebtDao {
     @Query("SELECT SUM(CASE WHEN type = 'LEND' THEN amount ELSE 0 END) as lend, SUM(CASE WHEN type = 'BORROW' THEN amount ELSE 0 END) as borrow FROM debts WHERE isPaid = 0")
     suspend fun getTotals(): DebtTotals?
 
-    data class DebtTotals(val lend: Long?, val borrow: Long?)
 }
 
 @Dao
@@ -215,3 +211,8 @@ interface SmsLogDao {
     @Query("SELECT * FROM sms_logs ORDER BY receivedAt DESC LIMIT :limit")
     suspend fun getRecent(limit: Int): List<SmsLogEntity>
 }
+
+data class SumResult(val income: Long?, val expense: Long?)
+data class CategorySum(val categoryId: Long, val total: Long)
+data class MonthlySum(val month: String, val income: Long?, val expense: Long?)
+data class DebtTotals(val lend: Long?, val borrow: Long?)

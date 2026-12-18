@@ -29,8 +29,36 @@ jobs:
           gradle assembleDebug --no-daemon --console=plain > build.log 2>&1
           EXIT_CODE=$?
           if [ $EXIT_CODE -ne 0 ]; then
-            echo "===== SUMMARY OF ALL ERRORS ====="
-            grep -E '^e: ' build.log || tail -n 80 build.log
+            python3 - << 'PYEOF'
+          import re, collections
+          lines = open("build.log", encoding="utf-8", errors="ignore").readlines()
+          errs = [l.rstrip() for l in lines if l.startswith("e: ")]
+          print("===== SUMMARY OF ALL ERRORS (" + str(len(errs)) + ") =====")
+          for e in errs:
+              print(e)
+          fmap = collections.defaultdict(set)
+          for e in errs:
+              m = re.match(r"e: file://([^:]+):(\d+):", e)
+              if m:
+                  path, ln = m.group(1), int(m.group(2))
+                  for k in range(max(1, ln - 3), ln + 4):
+                      fmap[path].add(k)
+          print("\n===== CODE CONTEXT =====")
+          for path, lns in sorted(fmap.items()):
+              short = path.split("com/ashghar/accounting/")[-1]
+              print(f"--- {short} ---")
+              try:
+                  src = open(path, encoding="utf-8", errors="ignore").readlines()
+                  prev = -1
+                  for k in sorted(lns):
+                      if k <= len(src):
+                          if prev != -1 and k > prev + 1:
+                              print("  ...")
+                          print(f"{k}: {src[k-1].rstrip()}")
+                          prev = k
+              except Exception as ex:
+                  print(ex)
+          PYEOF
             exit $EXIT_CODE
           fi
           tail -n 30 build.log
