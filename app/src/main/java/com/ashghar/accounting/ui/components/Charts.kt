@@ -152,7 +152,7 @@ fun BarChart(
             drawRect(
                 color = barColor,
                 topLeft = androidx.compose.ui.geometry.Offset(x, y),
-                size = androidx.compose.ui.geometry.Size(barWidth, barHeight))
+                size = androidx.compose.ui.geometry.Size(barWidth, barHeight)
             )
 
             if (showValues && entry.value > 0) {
@@ -316,13 +316,13 @@ fun MonthlyComparisonChart(
             drawRect(
                 color = Color(0xFF2E7D32),
                 topLeft = androidx.compose.ui.geometry.Offset(incomeX, baseY - incomeHeight),
-                size = androidx.compose.ui.geometry.Size(barWidth, incomeHeight))
+                size = androidx.compose.ui.geometry.Size(barWidth, incomeHeight)
             )
 
             drawRect(
                 color = Color(0xFFC62828),
                 topLeft = androidx.compose.ui.geometry.Offset(expenseX, baseY - expenseHeight),
-                size = androidx.compose.ui.geometry.Size(barWidth, expenseHeight))
+                size = androidx.compose.ui.geometry.Size(barWidth, expenseHeight)
             )
 
             drawText(
