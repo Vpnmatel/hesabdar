@@ -124,8 +124,9 @@ object JalaliCalendar {
         val depoch = jdInt - JALALI_EPOCH.toInt()
         val cycle = depoch / 1029983
         var cyear = depoch % 1029983
+        var ycycle: Int
         if (cyear == 1029982) {
-            var ycycle = 2820
+            ycycle = 2820
         } else {
             var aux1 = cyear / 366
             var aux2 = cyear % 366

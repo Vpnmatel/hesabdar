@@ -55,14 +55,14 @@ fun PieChart(
     val total = data.sumOf { it.value }
     if (total == 0L) {
         Box(modifier = modifier.fillMaxSize().height(200.dp), contentAlignment = Alignment.Center) {
-            Text(text = "داده‌ای برای نمایش وجود ندارد", color = chartOnSurfaceVariant)
+            Text(text = "داده‌ای برای نمایش وجود ندارد", color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
         }
         return
     }
 
-    val chartOutlineVariant = chartOutlineVariant
-    val chartOnSurface = chartOnSurface
-    val chartOnSurfaceVariant = chartOnSurfaceVariant
+    val chartOutlineVariant = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
+    val chartOnSurface = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+    val chartOnSurfaceVariant = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
     Canvas(modifier = modifier.fillMaxSize().aspectRatio(1f)) {
         val centerX = size.width / 2f
         val centerY = size.height / 2f
@@ -128,9 +128,9 @@ fun BarChart(
     val barWidth = with(androidx.compose.ui.platform.LocalDensity.current) { 32.dp.toPx() }
     val spacing = with(androidx.compose.ui.platform.LocalDensity.current) { 16.dp.toPx() }
 
-    val chartOutlineVariant = chartOutlineVariant
-    val chartOnSurface = chartOnSurface
-    val chartOnSurfaceVariant = chartOnSurfaceVariant
+    val chartOutlineVariant = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
+    val chartOnSurface = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+    val chartOnSurfaceVariant = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
     Canvas(modifier = modifier.fillMaxWidth().height(200.dp)) {
         val bottom = size.height - 40f
         val top = 40f
@@ -190,9 +190,9 @@ fun LineChart(
     color: Color = androidx.compose.material3.MaterialTheme.colorScheme.primary,
     fillArea: Boolean = true
 ) {
-    val chartOutlineVariant = chartOutlineVariant
-    val chartOnSurface = chartOnSurface
-    val chartOnSurfaceVariant = chartOnSurfaceVariant
+    val chartOutlineVariant = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
+    val chartOnSurface = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+    val chartOnSurfaceVariant = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
     Canvas(modifier = modifier.fillMaxWidth().height(200.dp)) {
         if (data.size < 2) return@Canvas
 
@@ -281,9 +281,9 @@ fun MonthlyComparisonChart(
     val maxExpense = monthlyData.maxOfOrNull { it.expense } ?: 1f
     val maxValue = max(maxIncome, maxExpense)
 
-    val chartOutlineVariant = chartOutlineVariant
-    val chartOnSurface = chartOnSurface
-    val chartOnSurfaceVariant = chartOnSurfaceVariant
+    val chartOutlineVariant = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
+    val chartOnSurface = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+    val chartOnSurfaceVariant = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
     Column(modifier = modifier.fillMaxWidth()) {
     Canvas(modifier = modifier.fillMaxWidth().height(220.dp)) {
         val paddingLeft = 50f
