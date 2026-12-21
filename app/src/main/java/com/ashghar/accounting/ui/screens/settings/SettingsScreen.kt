@@ -51,18 +51,20 @@ import com.ashghar.accounting.ui.theme.HesabdarTheme
 fun SettingsScreen(
     securePrefs: SecurePreferences,
     appPrefs: AppPreferences,
+    pinIsSet: Boolean,
     onBackupClick: () -> Unit,
     onRestoreClick: () -> Unit,
     onExportClick: () -> Unit,
     onChangePinClick: () -> Unit,
     onToggleBiometric: (Boolean) -> Unit,
     onThemeChange: (Int) -> Unit,
+    onRecurringClick: () -> Unit,
     onLogout: () -> Unit,
     modifier: androidx.compose.ui.Modifier = androidx.compose.ui.Modifier
 ) {
     var darkTheme by remember { mutableStateOf(appPrefs.getInt(AppPreferences.KEY_THEME, 0) == 1) }
     var biometricEnabled by remember { mutableStateOf(securePrefs.getBoolean(SecurePreferences.KEY_BIOMETRIC_ENABLED, false)) }
-    var hasPin by remember { mutableStateOf(securePrefs.getString(SecurePreferences.KEY_PIN_HASH, "").isNotBlank()) }
+    val hasPin = pinIsSet
 
     Column(modifier = modifier.fillMaxSize()) {
         TopAppBar(
@@ -149,10 +151,14 @@ fun SettingsScreen(
 
                     SettingRow(
                         title = "قفل خودکار",
-                        subtitle = "بلافاصله پس از خروج از برنامه",
+                        subtitle = "هنگام باز شدن دوباره برنامه (اگر PIN تنظیم شده باشد)",
                         icon = androidx.compose.material.icons.Icons.Default.TimerOff,
                         trailing = {
-                            Text(text = "فعال", fontSize = 14.sp, color = Color(0xFF2E7D32))
+                            Text(
+                                text = if (hasPin) "فعال" else "غیرفعال",
+                                fontSize = 14.sp,
+                                color = if (hasPin) Color(0xFF2E7D32) else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     )
                 }
@@ -182,10 +188,28 @@ fun SettingsScreen(
                     )
 
                     ActionRow(
-                        title = "خروجی اکسل تراکنش‌ها",
-                        subtitle = "فایل Excel فقط تراکنش‌ها",
+                        title = "خروجی تراکنش‌ها (CSV)",
+                        subtitle = "فایل CSV فقط تراکنش‌ها",
                         icon = androidx.compose.material.icons.Icons.Default.TableChart,
                         onClick = onExportClick
+                    )
+                }
+            }
+
+            androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(16.dp))
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(text = "خودکارسازی", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
+
+                    ActionRow(
+                        title = "تراکنش‌های دوره‌ای",
+                        subtitle = "ثبت خودکار اجاره، اقساط و اشتراک‌ها",
+                        icon = androidx.compose.material.icons.Icons.Default.Repeat,
+                        onClick = onRecurringClick
                     )
                 }
             }
@@ -201,28 +225,19 @@ fun SettingsScreen(
 
                     SettingRow(
                         title = "دسترسی پیامک",
-                        subtitle = "مجوز خواندن پیامک‌های بانکی",
+                        subtitle = "در این نسخه غیرفعال است",
                         icon = androidx.compose.material.icons.Icons.Default.Sms,
                         trailing = {
-                            Text(text = "دریافت شده", fontSize = 14.sp, color = Color(0xFF2E7D32))
+                            Text(text = "غیرفعال", fontSize = 14.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     )
 
                     SettingRow(
                         title = "تشخیص خودکار",
-                        subtitle = "استخراج مبلغ، تاریخ، کارت از پیامک",
+                        subtitle = "ثبت خودکار از پیامک بانکی (نسخه‌های بعدی)",
                         icon = androidx.compose.material.icons.Icons.Default.SmartToy,
                         trailing = {
-                            Text(text = "فعال", fontSize = 14.sp, color = Color(0xFF2E7D32))
-                        }
-                    )
-
-                    SettingRow(
-                        title = "جلوگیری از تکرار",
-                        subtitle = "عدم ثبت پیامک‌های تکراری",
-                        icon = androidx.compose.material.icons.Icons.Default.Block,
-                        trailing = {
-                            Text(text = "فعال", fontSize = 14.sp, color = Color(0xFF2E7D32))
+                            Text(text = "غیرفعال", fontSize = 14.sp, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     )
                 }
@@ -247,7 +262,7 @@ fun SettingsScreen(
 
                     ActionRow(
                         title = "حذف تمام داده‌ها",
-                        subtitle = "پاک کردن کامل اطلاعات (غیرقابل بازگشت)",
+                        subtitle = "در این نسخه فعال نیست",
                         icon = androidx.compose.material.icons.Icons.Default.DeleteForever,
                         onClick = {},
                         isDestructive = true
@@ -264,7 +279,7 @@ fun SettingsScreen(
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(text = "درباره برنامه", fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp))
 
-                    InfoRow(title = "نسخه", value = "1.0.0")
+                    InfoRow(title = "نسخه", value = "1.1.0")
                     InfoRow(title = "سازنده", value = "تیم حسابداری")
                     InfoRow(title = "مجوز", value = "MIT License")
                 }
