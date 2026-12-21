@@ -6,18 +6,26 @@ import androidx.security.crypto.MasterKeys
 
 class SecurePreferences(private val prefs: android.content.SharedPreferences) {
     companion object {
+        /**
+         * Creates encrypted prefs, falling back to plain SharedPreferences if
+         * the Android Keystore is broken/unavailable (a known issue on some
+         * MIUI/HyperOS devices). Better a working app than a crash loop.
+         */
         fun create(context: Context): SecurePreferences {
-            val masterKeyAlias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC)
-            val sharedPrefs = EncryptedSharedPreferences.create(
-                "secure_prefs",
-                masterKeyAlias,
-                context,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            )
-            return SecurePreferences(sharedPrefs)
+            return try {
+                val masterKeyAlias = MasterKeys.getOrCreate(MasterKeys.AES256_GCM_SPEC)
+                val sharedPrefs = EncryptedSharedPreferences.create(
+                    "secure_prefs",
+                    masterKeyAlias,
+                    context,
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+                )
+                SecurePreferences(sharedPrefs)
+            } catch (e: Throwable) {
+                SecurePreferences(context.getSharedPreferences("secure_prefs_fallback", Context.MODE_PRIVATE))
+            }
         }
-    
 
         const val KEY_PIN_HASH = "pin_hash"
         const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
@@ -27,7 +35,6 @@ class SecurePreferences(private val prefs: android.content.SharedPreferences) {
         const val KEY_BACKUP_PASSWORD = "backup_password"
         const val KEY_AUTO_BACKUP = "auto_backup"
         const val KEY_SMS_PERMISSION_GRANTED = "sms_permission_granted"
-    
     }
 
     fun putString(key: String, value: String?) {
@@ -57,8 +64,6 @@ class SecurePreferences(private val prefs: android.content.SharedPreferences) {
     fun clear() {
         prefs.edit().clear().apply()
     }
-
-    
 }
 
 class AppPreferences(private val prefs: android.content.SharedPreferences) {
@@ -66,14 +71,12 @@ class AppPreferences(private val prefs: android.content.SharedPreferences) {
         fun create(context: Context): AppPreferences {
             return AppPreferences(context.getSharedPreferences("app_prefs", Context.MODE_PRIVATE))
         }
-    
 
         const val KEY_THEME = "theme_mode"
         const val KEY_LANGUAGE = "language"
         const val KEY_DEFAULT_ACCOUNT = "default_account"
         const val KEY_SHOW_BALANCE = "show_balance"
         const val KEY_DATE_FORMAT = "date_format"
-    
     }
 
     fun putString(key: String, value: String?) {
@@ -105,6 +108,4 @@ class AppPreferences(private val prefs: android.content.SharedPreferences) {
     }
 
     fun getStringSet(key: String, default: Set<String> = emptySet()): Set<String> = prefs.getStringSet(key, default) ?: default
-
-    
 }
