@@ -1,0 +1,37 @@
+# Built application files
+*.apk
+*.aab
+*.ap_
+*.bin
+*.dex
+
+# Gradle files
+.gradle/
+build/
+app/build/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Android Studio / IntelliJ
+*.iml
+.idea/
+captures/
+.externalNativeBuild
+.cxx/
+
+# Logs and debug output
+build.log
+*.log
+
+# Misc dev/scratch files
+tmp/
+.polydev/
+
+# Keystore files (never commit real keystores)
+*.jks
+*.keystore
+
+# OS files
+.DS_Store
+Thumbs.db
