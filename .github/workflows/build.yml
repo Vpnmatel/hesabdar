@@ -23,6 +23,10 @@ jobs:
         run: |
           gradle assembleDebug --no-daemon --console=plain > build.log 2>&1 || { python3 show_errors.py; exit 1; }
           tail -n 20 build.log
+      - name: Run unit tests
+        run: |
+          gradle testDebugUnitTest --no-daemon --console=plain > test.log 2>&1 || { tail -n 80 test.log; exit 1; }
+          tail -n 5 test.log
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
