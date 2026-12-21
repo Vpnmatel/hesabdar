@@ -1,0 +1,3 @@
+line1 literal-newline-test
+line2
+line3 with "quotes" and $dollar
