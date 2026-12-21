@@ -20,6 +20,7 @@ import kotlin.math.abs
 import kotlin.math.absoluteValue
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -35,6 +36,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +45,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
@@ -80,6 +83,7 @@ import com.ashghar.accounting.ui.screens.transactions.TransactionsScreen
 import com.ashghar.accounting.ui.theme.HesabdarTheme
 import com.ashghar.accounting.ui.viewmodel.MainViewModel
 import kotlinx.coroutines.launch
+import java.io.File
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels {
@@ -95,29 +99,108 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Save any startup crash to a file so the next launch can show it on screen.
+        val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
+            try {
+                File(filesDir, "last_crash.txt").writeText(Log.getStackTraceString(throwable))
+            } catch (_: Exception) {
+            }
+            defaultHandler?.uncaughtException(thread, throwable)
+        }
         setContent {
-            HesabdarTheme(darkTheme = appPrefs.getInt(AppPreferences.KEY_THEME, 0) == 1) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    val pinIsSet = remember {
-                        securePrefs.getString(SecurePreferences.KEY_PIN_HASH, "").isNotBlank()
+            val crashFile = remember { File(filesDir, "last_crash.txt") }
+            var crashText by remember {
+                mutableStateOf<String?>(
+                    try {
+                        if (crashFile.exists()) crashFile.readText() else null
+                    } catch (e: Exception) {
+                        null
                     }
-                    var unlocked by remember { mutableStateOf(!pinIsSet) }
-                    if (unlocked) {
-                        AppNavHost(
-                            viewModel = viewModel,
-                            securePrefs = securePrefs,
-                            appPrefs = appPrefs
-                        )
-                    } else {
-                        PinLockScreen(
-                            securePrefs = securePrefs,
-                            mode = PinLockMode.UNLOCK,
-                            onSuccess = { unlocked = true }
-                        )
+                )
+            }
+            if (crashText != null) {
+                CrashReportScreen(
+                    text = crashText!!,
+                    onClear = {
+                        try { crashFile.delete() } catch (_: Exception) {
+                        }
+                        crashText = null
+                    },
+                    onExit = { finishAffinity() }
+                )
+            } else {
+                HesabdarTheme(darkTheme = appPrefs.getInt(AppPreferences.KEY_THEME, 0) == 1) {
+                    Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background
+                    ) {
+                        val pinIsSet = remember {
+                            securePrefs.getString(SecurePreferences.KEY_PIN_HASH, "").isNotBlank()
+                        }
+                        var unlocked by remember { mutableStateOf(!pinIsSet) }
+                        if (unlocked) {
+                            AppNavHost(
+                                viewModel = viewModel,
+                                securePrefs = securePrefs,
+                                appPrefs = appPrefs
+                            )
+                        } else {
+                            PinLockScreen(
+                                securePrefs = securePrefs,
+                                mode = PinLockMode.UNLOCK,
+                                onSuccess = { unlocked = true }
+                            )
+                        }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CrashReportScreen(
+    text: String,
+    onClear: () -> Unit,
+    onExit: () -> Unit
+) {
+    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp)
+        ) {
+            Text(
+                text = "خطا در اجرای برنامه",
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp,
+                color = MaterialTheme.colorScheme.error
+            )
+            Text(
+                text = "از این متن اسکرین‌شات بگیر و برای رفع مشکل بفرست:",
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(vertical = 8.dp)
+            ) {
+                Text(
+                    text = text,
+                    fontSize = 10.sp,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onClear) {
+                    Text(text = "پاک کردن و اجرای دوباره")
+                }
+                TextButton(onClick = onExit) {
+                    Text(text = "بستن برنامه")
                 }
             }
         }
