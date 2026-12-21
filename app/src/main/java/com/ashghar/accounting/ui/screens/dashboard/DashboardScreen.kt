@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -159,11 +157,11 @@ fun DashboardScreen(
 
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(8.dp))
 
-            LazyColumn(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                items(accounts.take(4)) { account ->
+                accounts.take(4).forEach { account ->
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -225,28 +223,26 @@ fun DashboardScreen(
 
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(8.dp))
 
-            LazyColumn(
+            Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                items(recentTransactions.take(5)) { tx ->
+                recentTransactions.take(5).forEach { tx ->
                     TransactionRow(
                         transaction = tx,
                         onClick = { onTransactionClick(tx) }
                     )
                 }
                 if (recentTransactions.isEmpty()) {
-                    item {
-                        androidx.compose.foundation.layout.Box(
-                            modifier = Modifier.fillMaxWidth().padding(32.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "هنوز تراکنشی ثبت نشده",
-                                fontSize = 14.sp,
-                                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier.fillMaxWidth().padding(32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "هنوز تراکنشی ثبت نشده",
+                            fontSize = 14.sp,
+                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
             }

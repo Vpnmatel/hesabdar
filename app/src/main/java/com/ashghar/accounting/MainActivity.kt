@@ -20,7 +20,6 @@ import kotlin.math.abs
 import kotlin.math.absoluteValue
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -103,7 +102,24 @@ class MainActivity : ComponentActivity() {
         val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             try {
-                File(filesDir, "last_crash.txt").writeText(Log.getStackTraceString(throwable))
+                // Compact report: exception first, then a short stack, so one
+                // screen of the report is enough to diagnose.
+                val sb = StringBuilder()
+                sb.append(throwable.javaClass.name)
+                throwable.message?.let { sb.append(": ").append(it) }
+                sb.append('\n')
+                throwable.stackTrace.take(20).forEach { sb.append("  at ").append(it.toString()).append('\n') }
+                var cause = throwable.cause
+                var causeDepth = 0
+                while (cause != null && causeDepth < 3) {
+                    sb.append("\nCaused by: ").append(cause.javaClass.name)
+                    cause.message?.let { sb.append(": ").append(it) }
+                    sb.append('\n')
+                    cause.stackTrace.take(10).forEach { sb.append("  at ").append(it.toString()).append('\n') }
+                    cause = cause.cause
+                    causeDepth++
+                }
+                File(filesDir, "last_crash.txt").writeText(sb.toString())
             } catch (_: Exception) {
             }
             defaultHandler?.uncaughtException(thread, throwable)
