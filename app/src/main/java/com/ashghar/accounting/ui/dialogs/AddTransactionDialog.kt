@@ -62,7 +62,7 @@ fun AddTransactionDialog(
     var selectedType by remember { mutableStateOf(initialTransaction?.type ?: TransactionType.EXPENSE) }
     var selectedAccount by remember { mutableStateOf<AccountEntity?>(initialTransaction?.let { tx -> accounts.find { it.id == tx.accountId } } ?: accounts.firstOrNull()) }
     var selectedCategory by remember { mutableStateOf<CategoryEntity?>(initialTransaction?.categoryId?.let { catId -> categories.find { it.id == catId } } ?: categories.filter { it.type == selectedType }.firstOrNull()) }
-    var amountText by remember { mutableStateOf(initialTransaction?.amount.toString() ?: "") }
+    var amountText by remember { mutableStateOf(initialTransaction?.amount?.toString() ?: "") }
     var description by remember { mutableStateOf(initialTransaction?.description ?: "") }
     var tags by remember { mutableStateOf(initialTransaction?.tags ?: "") }
     var transactionDate by remember { mutableStateOf(initialTransaction?.transactionDate ?: Date()) }
@@ -77,12 +77,12 @@ fun AddTransactionDialog(
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .height(600.dp)
+            .heightIn(max = 600.dp)
             .padding(16.dp),
         shape = RoundedCornerShape(20.dp)
     ) {
         Column(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(

@@ -1,4 +1,7 @@
 package com.ashghar.accounting
+
+import androidx.compose.material3.Scaffold
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.ui.draw.clip
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,6 +40,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -55,6 +59,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.ashghar.accounting.data.db.AppDatabase
 import com.ashghar.accounting.data.preferences.AppPreferences
@@ -133,7 +138,13 @@ fun AppNavHost(
     val debtTotals by viewModel.debtTotals.collectAsStateWithLifecycle()
     val spentAmounts by viewModel.spentAmounts.collectAsStateWithLifecycle()
 
-    androidx.navigation.compose.NavHost(navController, "dashboard") {
+    androidx.compose.material3.Scaffold(
+        bottomBar = {
+            val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route ?: "dashboard"
+            BottomNavBar(navController = navController, selectedRoute = currentRoute)
+        }
+    ) { innerPadding ->
+    androidx.navigation.compose.NavHost(navController, "dashboard", modifier = Modifier.padding(innerPadding)) {
         composable("dashboard") {
             DashboardScreen(
                 totalBalance = totalBalance,
@@ -142,7 +153,7 @@ fun AppNavHost(
                 accounts = accounts,
                 recentTransactions = transactions.take(10),
                 expenseByCategory = expenseByCategory,
-                onAccountClick = { navController.navigate("accounts/$it.id") },
+                onAccountClick = { navController.navigate("accounts") },
                 onTransactionClick = { editingTransaction = it; showAddDialog = true },
                 onAddTransaction = { showAddDialog = true },
                 onViewAllAccounts = { navController.navigate("accounts") },
@@ -162,7 +173,7 @@ fun AppNavHost(
             AccountsScreen(
                 accounts = accounts,
                 totalBalance = totalBalance,
-                onAccountClick = { navController.navigate("accounts/$it.id") },
+                onAccountClick = { navController.navigate("accounts") },
                 onAddAccount = { /* TODO */ },
                 onEditAccount = { /* TODO */ },
                 onDeleteAccount = { viewModel.deleteAccount(it) }
@@ -235,24 +246,30 @@ fun AppNavHost(
                 onLogout = { /* TODO */ }
             )
         }
+        }
     }
 
     if (showAddDialog) {
-        AddTransactionDialog(
-            accounts = accounts,
-            categories = categories,
-            initialTransaction = editingTransaction,
-            onDismiss = { showAddDialog = false; editingTransaction = null },
-            onSave = { tx ->
-                if (editingTransaction != null) {
-                    viewModel.updateTransaction(tx.copy(id = editingTransaction!!.id))
-                } else {
-                    viewModel.addTransaction(tx)
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showAddDialog = false; editingTransaction = null },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            AddTransactionDialog(
+                accounts = accounts,
+                categories = categories,
+                initialTransaction = editingTransaction,
+                onDismiss = { showAddDialog = false; editingTransaction = null },
+                onSave = { tx ->
+                    if (editingTransaction != null) {
+                        viewModel.updateTransaction(tx.copy(id = editingTransaction!!.id))
+                    } else {
+                        viewModel.addTransaction(tx)
+                    }
+                    showAddDialog = false
+                    editingTransaction = null
                 }
-                showAddDialog = false
-                editingTransaction = null
-            }
-        )
+            )
+        }
     }
 }
 
