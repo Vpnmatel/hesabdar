@@ -60,6 +60,7 @@ class TransactionRepository(private val db: AppDatabase) {
         db.transactionDao().getMonthlyComparison(start, end)
     suspend fun getTransferPair(pairId: Long): List<TransactionEntity> = db.transactionDao().getTransferPair(pairId)
     suspend fun countByAccount(accountId: Long): Int = db.transactionDao().countByAccount(accountId)
+    suspend fun getAllTransactions(): List<TransactionEntity> = db.transactionDao().getAll()
 }
 
 class BudgetRepository(private val db: AppDatabase) {
@@ -69,6 +70,7 @@ class BudgetRepository(private val db: AppDatabase) {
     suspend fun insertBudget(budget: BudgetEntity): Long = db.budgetDao().insert(budget)
     suspend fun updateBudget(budget: BudgetEntity): Int = db.budgetDao().update(budget)
     suspend fun deleteBudget(budget: BudgetEntity): Int = db.budgetDao().delete(budget)
+    suspend fun getAllBudgets(): List<BudgetEntity> = db.budgetDao().getAll()
 }
 
 class DebtRepository(private val db: AppDatabase) {
@@ -79,6 +81,7 @@ class DebtRepository(private val db: AppDatabase) {
     suspend fun insertDebt(debt: DebtEntity): Long = db.debtDao().insert(debt)
     suspend fun updateDebt(debt: DebtEntity): Int = db.debtDao().update(debt)
     suspend fun deleteDebt(debt: DebtEntity): Int = db.debtDao().delete(debt)
+    suspend fun getAllDebts(): List<DebtEntity> = db.debtDao().getAll()
 }
 
 class RecurringTransactionRepository(private val db: AppDatabase) {

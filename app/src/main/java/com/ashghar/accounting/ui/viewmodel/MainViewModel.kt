@@ -25,6 +25,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.Date
+import android.content.Context
+import android.net.Uri
+import com.ashghar.accounting.util.CsvExporter
 
 class MainViewModel(private val database: AppDatabase) : ViewModel() {
     private val accountRepository = AccountRepository(database)
@@ -329,6 +332,63 @@ class MainViewModel(private val database: AppDatabase) : ViewModel() {
             val updated = debt.copy(isPaid = true, paidDate = Date())
             debtRepository.updateDebt(updated)
             loadDebts()
+        }
+    }
+
+    // ---------------- Backup / restore (CSV) ----------------
+
+    fun exportFullBackup(context: Context, onDone: (String) -> Unit, onError: (String) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val result = CsvExporter.exportAllData(
+                    context,
+                    accountRepository.getAllAccountsAdmin(),
+                    transactionRepository.getAllTransactions(),
+                    categoryRepository.getAllCategories(),
+                    budgetRepository.getAllBudgets(),
+                    debtRepository.getAllDebts()
+                )
+                if (result.success) onDone("پشتیبان کامل ذخیره شد (${result.rowCount} مورد)") else onError(result.error ?: "خطا در ساخت فایل پشتیبان")
+            } catch (e: Exception) {
+                onError("خطا در پشتیبان‌گیری: ${e.message}")
+            }
+        }
+    }
+
+    fun exportTransactionsBackup(context: Context, onDone: (String) -> Unit, onError: (String) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val result = CsvExporter.exportTransactions(
+                    context,
+                    transactionRepository.getAllTransactions(),
+                    accountRepository.getAllAccountsAdmin(),
+                    categoryRepository.getAllCategories()
+                )
+                if (result.success) onDone("خروجی تراکنش‌ها ذخیره شد (${result.rowCount} مورد)") else onError(result.error ?: "خطا در ساخت فایل خروجی")
+            } catch (e: Exception) {
+                onError("خطا در خروجی گرفتن: ${e.message}")
+            }
+        }
+    }
+
+    fun importBackup(context: Context, uri: Uri, onDone: (String) -> Unit, onError: (String) -> Unit) {
+        viewModelScope.launch {
+            try {
+                val result = CsvExporter.importFromCsv(context, uri)
+                if (!result.success) {
+                    onError(result.error ?: "خطا در خواندن فایل پشتیبان")
+                    return@launch
+                }
+                result.categories.forEach { categoryRepository.insertCategory(it) }
+                result.accounts.forEach { accountRepository.insertAccount(it) }
+                result.transactions.forEach { transactionRepository.insertTransaction(it) }
+                result.budgets.forEach { budgetRepository.insertBudget(it) }
+                result.debts.forEach { debtRepository.insertDebt(it) }
+                loadAllData()
+                onDone("بازیابی انجام شد: ${result.accounts.size} حساب، ${result.transactions.size} تراکنش")
+            } catch (e: Exception) {
+                onError("خطا در بازیابی: ${e.message}")
+            }
         }
     }
 

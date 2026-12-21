@@ -134,6 +134,8 @@ interface TransactionDao {
     @Query("SELECT COUNT(*) FROM transactions WHERE accountId = :accountId")
     suspend fun countByAccount(accountId: Long): Int
 
+    @Query("SELECT * FROM transactions ORDER BY transactionDate DESC, transactionTime DESC")
+    suspend fun getAll(): List<TransactionEntity>
 }
 
 @Dao
@@ -155,6 +157,9 @@ interface BudgetDao {
 
     @Query("SELECT * FROM budgets WHERE categoryId = :categoryId")
     suspend fun getByCategory(categoryId: Long): List<BudgetEntity>
+
+    @Query("SELECT * FROM budgets ORDER BY startDate DESC")
+    suspend fun getAll(): List<BudgetEntity>
 }
 
 @Dao
@@ -180,6 +185,8 @@ interface DebtDao {
     @Query("SELECT SUM(CASE WHEN type = 'LEND' THEN amount ELSE 0 END) as lend, SUM(CASE WHEN type = 'BORROW' THEN amount ELSE 0 END) as borrow FROM debts WHERE isPaid = 0")
     suspend fun getTotals(): DebtTotals?
 
+    @Query("SELECT * FROM debts ORDER BY createdAt DESC")
+    suspend fun getAll(): List<DebtEntity>
 }
 
 @Dao
