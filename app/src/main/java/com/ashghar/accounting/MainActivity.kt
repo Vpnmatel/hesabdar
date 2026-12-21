@@ -1,7 +1,5 @@
 package com.ashghar.accounting
 
-import androidx.compose.material3.Scaffold
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.compose.ui.draw.clip
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -24,6 +22,8 @@ import kotlin.math.absoluteValue
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,7 +71,10 @@ import com.ashghar.accounting.ui.screens.categories.CategoriesScreen
 import com.ashghar.accounting.ui.screens.dashboard.DashboardScreen
 import com.ashghar.accounting.ui.screens.debts.DebtsScreen
 import com.ashghar.accounting.ui.screens.reports.ReportsScreen
+import com.ashghar.accounting.ui.screens.recurring.RecurringScreen
 import com.ashghar.accounting.ui.screens.search.SearchScreen
+import com.ashghar.accounting.ui.screens.settings.PinLockScreen
+import com.ashghar.accounting.ui.screens.settings.PinLockMode
 import com.ashghar.accounting.ui.screens.settings.SettingsScreen
 import com.ashghar.accounting.ui.screens.transactions.TransactionsScreen
 import com.ashghar.accounting.ui.theme.HesabdarTheme
@@ -98,11 +101,23 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    AppNavHost(
-                        viewModel = viewModel,
-                        securePrefs = securePrefs,
-                        appPrefs = appPrefs
-                    )
+                    val pinIsSet = remember {
+                        securePrefs.getString(SecurePreferences.KEY_PIN_HASH, "").isNotBlank()
+                    }
+                    var unlocked by remember { mutableStateOf(!pinIsSet) }
+                    if (unlocked) {
+                        AppNavHost(
+                            viewModel = viewModel,
+                            securePrefs = securePrefs,
+                            appPrefs = appPrefs
+                        )
+                    } else {
+                        PinLockScreen(
+                            securePrefs = securePrefs,
+                            mode = PinLockMode.UNLOCK,
+                            onSuccess = { unlocked = true }
+                        )
+                    }
                 }
             }
         }
@@ -118,8 +133,32 @@ fun AppNavHost(
     val activityForTheme = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
 
     val navController = rememberNavController()
+    val context = androidx.compose.ui.platform.LocalContext.current
     var showAddDialog by remember { mutableStateOf(false) }
     var editingTransaction by remember { mutableStateOf<com.ashghar.accounting.data.db.TransactionEntity?>(null) }
+    var showPinChange by remember { mutableStateOf(false) }
+    var pinIsSet by remember {
+        mutableStateOf(securePrefs.getString(SecurePreferences.KEY_PIN_HASH, "").isNotBlank())
+    }
+    val restoreLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: Exception) {
+            }
+            viewModel.importBackup(
+                context,
+                uri,
+                onDone = { android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_LONG).show() },
+                onError = { android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_LONG).show() }
+            )
+        }
+    }
 
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
@@ -137,8 +176,9 @@ fun AppNavHost(
     val topExpenses by viewModel.topExpenses.collectAsStateWithLifecycle()
     val debtTotals by viewModel.debtTotals.collectAsStateWithLifecycle()
     val spentAmounts by viewModel.spentAmounts.collectAsStateWithLifecycle()
+    val recurringTransactions by viewModel.recurringTransactions.collectAsStateWithLifecycle()
 
-    androidx.compose.material3.Scaffold(
+    Scaffold(
         bottomBar = {
             val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route ?: "dashboard"
             BottomNavBar(navController = navController, selectedRoute = currentRoute)
@@ -230,20 +270,48 @@ fun AppNavHost(
                 onMarkPaid = { viewModel.markDebtPaid(it) }
             )
         }
+        composable("recurring") {
+            RecurringScreen(
+                recurring = recurringTransactions,
+                accounts = accounts,
+                categories = categories,
+                onAddRecurring = { viewModel.addRecurring(it) },
+                onDeleteRecurring = { viewModel.deleteRecurring(it) },
+                onBack = { navController.popBackStack() }
+            )
+        }
         composable("settings") {
             SettingsScreen(
                 securePrefs = securePrefs,
                 appPrefs = appPrefs,
-                onBackupClick = { /* TODO: Export CSV */ },
-                onRestoreClick = { /* TODO: Import CSV */ },
-                onExportClick = { /* TODO: Export Excel */ },
-                onChangePinClick = { /* TODO */ },
-                onToggleBiometric = { /* TODO */ },
+                pinIsSet = pinIsSet,
+                onBackupClick = {
+                    viewModel.exportFullBackup(
+                        context,
+                        onDone = { android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_LONG).show() },
+                        onError = { android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_LONG).show() }
+                    )
+                },
+                onRestoreClick = {
+                    restoreLauncher.launch(arrayOf("text/csv", "text/comma-separated-values", "text/plain", "application/csv", "application/octet-stream"))
+                },
+                onExportClick = {
+                    viewModel.exportTransactionsBackup(
+                        context,
+                        onDone = { android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_LONG).show() },
+                        onError = { android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_LONG).show() }
+                    )
+                },
+                onChangePinClick = { showPinChange = true },
+                onToggleBiometric = { enabled ->
+                    securePrefs.putBoolean(SecurePreferences.KEY_BIOMETRIC_ENABLED, enabled)
+                },
                 onThemeChange = { theme ->
                     appPrefs.putInt(AppPreferences.KEY_THEME, theme)
                     activityForTheme?.recreate()
                 },
-                onLogout = { /* TODO */ }
+                onRecurringClick = { navController.navigate("recurring") },
+                onLogout = { /* no account system yet; kept as placeholder */ }
             )
         }
         }
@@ -255,19 +323,37 @@ fun AppNavHost(
             properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
         ) {
             AddTransactionDialog(
-                accounts = accounts,
-                categories = categories,
-                initialTransaction = editingTransaction,
-                onDismiss = { showAddDialog = false; editingTransaction = null },
-                onSave = { tx ->
-                    if (editingTransaction != null) {
-                        viewModel.updateTransaction(tx.copy(id = editingTransaction!!.id))
-                    } else {
-                        viewModel.addTransaction(tx)
-                    }
-                    showAddDialog = false
-                    editingTransaction = null
+            accounts = accounts,
+            categories = categories,
+            initialTransaction = editingTransaction,
+            onDismiss = { showAddDialog = false; editingTransaction = null },
+            onSave = { tx ->
+                if (editingTransaction != null) {
+                    viewModel.updateTransaction(tx.copy(id = editingTransaction!!.id))
+                } else {
+                    viewModel.addTransaction(tx)
                 }
+                showAddDialog = false
+                editingTransaction = null
+            }
+        )
+        }
+    }
+
+    if (showPinChange) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showPinChange = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            PinLockScreen(
+                securePrefs = securePrefs,
+                mode = PinLockMode.SET_OR_CHANGE,
+                onSuccess = {
+                    pinIsSet = true
+                    android.widget.Toast.makeText(context, "PIN ذخیره شد", android.widget.Toast.LENGTH_SHORT).show()
+                    showPinChange = false
+                },
+                onDismiss = { showPinChange = false }
             )
         }
     }

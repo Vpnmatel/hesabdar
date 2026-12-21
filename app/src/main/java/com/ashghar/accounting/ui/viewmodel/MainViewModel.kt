@@ -87,6 +87,7 @@ class MainViewModel(private val database: AppDatabase) : ViewModel() {
 
     init {
         loadAllData()
+        processDueRecurringTransactions()
     }
 
     fun loadAllData() {
@@ -389,6 +390,69 @@ class MainViewModel(private val database: AppDatabase) : ViewModel() {
             } catch (e: Exception) {
                 onError("خطا در بازیابی: ${e.message}")
             }
+        }
+    }
+
+    // ---------------- Recurring transactions ----------------
+
+    private val _recurringTransactions = MutableStateFlow<List<RecurringTransactionEntity>>(emptyList())
+    val recurringTransactions = _recurringTransactions.asStateFlow()
+
+    private fun loadRecurring() {
+        viewModelScope.launch {
+            _recurringTransactions.value = recurringRepository.getAllActive()
+        }
+    }
+
+    fun addRecurring(rt: RecurringTransactionEntity) {
+        viewModelScope.launch {
+            recurringRepository.insert(rt)
+            loadRecurring()
+        }
+    }
+
+    fun deleteRecurring(rt: RecurringTransactionEntity) {
+        viewModelScope.launch {
+            recurringRepository.delete(rt)
+            loadRecurring()
+        }
+    }
+
+    /** Registers due recurring transactions, advances nextRunDate and
+     *  updates the account balance. Runs at ViewModel creation. */
+    fun processDueRecurringTransactions() {
+        viewModelScope.launch {
+            val due = recurringRepository.getDueTransactions(Date())
+            if (due.isEmpty()) return@launch
+            for (rt in due) {
+                val tx = TransactionEntity(
+                    accountId = rt.accountId,
+                    categoryId = rt.categoryId,
+                    amount = rt.amount,
+                    type = rt.type,
+                    description = rt.description?.let { "$it (دوره‌ای)" } ?: "تراکنش دوره‌ای",
+                    transactionDate = rt.nextRunDate,
+                    transactionTime = "09:00",
+                    referenceId = null,
+                    smsHash = null,
+                    isManual = false,
+                    tags = "دوره‌ای"
+                )
+                transactionRepository.insertTransaction(tx)
+                when (rt.type) {
+                    TransactionType.INCOME -> accountRepository.adjustBalance(rt.accountId, rt.amount)
+                    TransactionType.EXPENSE -> accountRepository.adjustBalance(rt.accountId, -rt.amount)
+                    TransactionType.TRANSFER -> Unit
+                }
+                val next = when (rt.frequency) {
+                    RecurrenceFrequency.DAILY -> com.ashghar.accounting.util.JalaliCalendar.addDays(rt.nextRunDate, 1)
+                    RecurrenceFrequency.WEEKLY -> com.ashghar.accounting.util.JalaliCalendar.addDays(rt.nextRunDate, 7)
+                    RecurrenceFrequency.MONTHLY -> com.ashghar.accounting.util.JalaliCalendar.addMonths(rt.nextRunDate, 1)
+                    RecurrenceFrequency.YEARLY -> com.ashghar.accounting.util.JalaliCalendar.addMonths(rt.nextRunDate, 12)
+                }
+                recurringRepository.update(rt.copy(nextRunDate = next))
+            }
+            loadAllData()
         }
     }
 
